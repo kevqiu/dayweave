@@ -123,7 +123,7 @@ Account-level, scoped to the one account:
 | Workers R2 Storage: Edit | Tiles and uploads |
 | Account Settings: Read | Alchemy resolves the account first |
 
-At zone level, scoped to `kocho.sh` only — **Zone: Read**, **DNS: Edit**,
+At zone level, scoped to `kocho.sh` and `dayweave.io` — **Zone: Read**, **DNS: Edit**,
 **Workers Routes: Edit**. All three are on the token as of 2026-09-13 and the
 custom domain is wired.
 

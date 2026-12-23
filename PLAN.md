@@ -133,7 +133,7 @@ the *invited, not yet joined* list — which a copyable link replaces outright.
 Everything on Cloudflare, declared in `alchemy.run.ts`.
 
 ```
-yvr.kocho.sh
+dayweave.io
    │
    ├── Worker "web"          React SPA (Vite) served from Workers Assets
    ├── Worker "api"          Hono. REST + WebSocket upgrade

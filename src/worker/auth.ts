@@ -20,16 +20,17 @@ type Env = typeof worker.Env;
  */
 
 /**
- * The two hostnames the app is actually served on, and the reason `baseURL` is
+ * The hostnames the app is actually served on, and the reason `baseURL` is
  * not simply taken from the request.
  *
  * Better Auth builds the OAuth `redirect_uri` out of `baseURL`. Reading that
  * from the `Host` header would let anyone who can reach the Worker with a
  * header of their choosing name the address Google is asked to send the code
- * back to. Both of these are registered with Google (INFRA.md item 4), and
- * anything else falls back to the first rather than being trusted.
+ * back to. Google accepts only the first (INFRA.md item 4), and anything else
+ * falls back to it rather than being trusted.
  */
 const ORIGINS = [
+  "https://dayweave.io",
   "https://yvr.kocho.sh",
   "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev",
 ] as const;

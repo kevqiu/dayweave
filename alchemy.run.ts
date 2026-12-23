@@ -112,7 +112,7 @@ export const worker = await Worker("api", {
    * held in Alchemy's state with everything else. The route was deleted to
    * make room for it — the two cannot both hold a hostname.
    */
-  domains: ["yvr.kocho.sh"],
+  domains: ["dayweave.io", "yvr.kocho.sh"],
 
   /**
    * Kept alongside the custom domain, deliberately.

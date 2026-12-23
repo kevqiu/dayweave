@@ -19,11 +19,11 @@ describe("inviteToken", () => {
 
 describe("inviteUrl", () => {
   it("hangs the token off /i/ on whatever origin served the request", () => {
-    expect(inviteUrl("https://yvr.kocho.sh", "abc")).toBe("https://yvr.kocho.sh/i/abc");
+    expect(inviteUrl("https://dayweave.io", "abc")).toBe("https://dayweave.io/i/abc");
   });
 
   it("does not double the slash when the origin carries one", () => {
-    expect(inviteUrl("https://yvr.kocho.sh/", "abc")).toBe("https://yvr.kocho.sh/i/abc");
+    expect(inviteUrl("https://dayweave.io/", "abc")).toBe("https://dayweave.io/i/abc");
   });
 });
 
