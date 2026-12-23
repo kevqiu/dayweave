@@ -813,7 +813,7 @@ function tripCard(trip) {
   return h("article", { class: "trip-card" }, [
     tripCardSettings(trip),
     h("div", { class: "trip-card-map", "data-trip-map": trip.id, role: "link", tabindex: "0", "aria-label": "Open " + trip.name, onclick: (event) => { if (!event.target.closest("a, button, .gm-style")) openTrip(trip.id); }, onkeydown: (event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); openTrip(trip.id); } } }, [
-      h("span", { class: "map-preview-empty", text: (trip.mapPoints || []).length ? "Loading map…" : "Add a place to see this trip on the map" }, []),
+      h("span", { class: "map-preview-empty", text: mapsKey() && (trip.mapPoints || []).length ? "Loading map…" : "Add a place to see this trip on the map" }, []),
     ]),
     h("button", { class: "trip-card-body", onclick: () => openTrip(trip.id) }, [
       h("div", { class: "trip-card-name", text: trip.name }, []),
@@ -924,7 +924,7 @@ async function paintTripMap(host) {
   const trip = state.trips.find((trip) => trip.id === host.dataset.tripMap);
   if (!trip) return;
   const points = (trip.mapPoints || []).filter((point) => Number.isFinite(point.lat) && Number.isFinite(point.lng));
-  if (!points.length) {
+  if (!points.length || !mapsKey()) {
     const cached = tripMapCache.get(trip.id);
     if (cached) { for (const marker of cached.markers) marker.setMap(null); tripMapCache.delete(trip.id); }
     host.replaceChildren(h("span", { class: "map-preview-empty", text: "Add a place to see this trip on the map" }, []));

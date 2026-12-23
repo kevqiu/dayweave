@@ -1786,8 +1786,9 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
   .screen.centred.roomy > .card-column { width: min(1200px, 100%); height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
   .roomy .trips-bar { height: 54px; padding: 0; flex-shrink: 0; order: -2; }
   .roomy .trips-title { font-size: 40px; }
-  .roomy .trips-scroll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 16px 24px; padding-bottom: 24px; }
-  .roomy .section-label, .roomy .invite-card, .roomy .empty-state { grid-column: 1 / -1; padding-left: 0; }
+  .roomy .trips-scroll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 16px 24px; padding-bottom: 24px; }
+  .roomy .section-label, .roomy .invite-card, .roomy .empty-state { grid-column: 1 / -1; }
+  .roomy .section-label, .roomy .empty-state { padding-left: 0; }
   .roomy .section-label { padding-top: 12px; font-size: 11px; }
   .roomy .trip-card { margin: 0; width: 100%; border-color: ${C.brandLight}; border-radius: 18px; }
   .roomy .trip-card:not(.trip-card + .trip-card):not(:has(+ .trip-card)) { grid-column: 1 / -1; display: grid; grid-template-columns: 42% 1fr; }

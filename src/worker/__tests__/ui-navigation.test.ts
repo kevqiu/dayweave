@@ -434,7 +434,7 @@ describe("search and drag transitions", () => {
   it("opens a trip from its map preview with a tap or keyboard without hijacking attribution links", () => {
     const openTrip = vi.fn();
     const h = (tag: string, attrs: any, children: any[]) => ({ tag, attrs, children });
-    const api = load(["tripCard", "tripCardSettings"], { h, openTrip, avatars: () => null, icon: () => null });
+    const api = load(["tripCard", "tripCardSettings"], { h, openTrip, avatars: () => null, icon: () => null, mapsKey: () => "" });
     const card = api.tripCard({ id: "trip", name: "Lisbon", members: [], stopCount: 0, visitedCount: 0 });
     const preview = card.children.find((child: any) => child.attrs.class === "trip-card-map");
     expect(preview.attrs.role).toBe("link");
@@ -448,6 +448,20 @@ describe("search and drag transitions", () => {
     preview.attrs.onkeydown({ target, currentTarget: target, key: "Enter", preventDefault });
     expect(preventDefault).toHaveBeenCalled();
     expect(openTrip).toHaveBeenCalledWith("trip");
+  });
+
+  it("does not ask Google for a trip card map when no browser key is set", async () => {
+    const h = (tag: string, attrs: any, children: any[]) => ({ tag, attrs, children });
+    const loadMaps = vi.fn();
+    const host = { dataset: { tripMap: "trip" }, replaceChildren: vi.fn(), isConnected: true };
+    const api = load(["paintTripMap"], {
+      state: { trips: [{ id: "trip", mapPoints: [{ lat: 33.59, lng: 130.4 }] }] },
+      h, mapsKey: () => "", loadMaps, tripMapCache: new Map(),
+    });
+    await api.paintTripMap(host);
+    expect(loadMaps).not.toHaveBeenCalled();
+    expect(host.replaceChildren).toHaveBeenCalledOnce();
+    expect(host.replaceChildren.mock.calls[0]![0].attrs.class).toBe("map-preview-empty");
   });
 
   it("builds a smooth trail from the current accommodation through every destination in order", () => {

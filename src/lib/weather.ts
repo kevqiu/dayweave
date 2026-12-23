@@ -73,15 +73,16 @@ export interface WeatherStay {
  * day nobody has planned yet still gets a forecast if you know where you will
  * be. A day with neither has no point, and no chip.
  *
- * Stays are only the fallback, and only for the night itself (check-out day
- * excluded). Mixing them in with the stops would put a travel day's weather
- * halfway between two cities.
+ * Stays are only the fallback, and only for the nights themselves, check-out
+ * day included: the stay form calls the end date the last night. Mixing them
+ * in with the stops would put a travel day's weather halfway between two
+ * cities.
  */
 export function dayPoint(date: string, stops: readonly LatLng[], stays: readonly WeatherStay[]): LatLng | null {
   if (stops.length) return centroid(stops);
   const nights = stays
     .filter((s) => typeof s.lat === "number" && typeof s.lng === "number" && Number.isFinite(s.lat) && Number.isFinite(s.lng))
-    .filter((s) => s.check_in <= date && date < s.check_out)
+    .filter((s) => s.check_in <= date && date <= s.check_out)
     .map((s) => ({ lat: s.lat as number, lng: s.lng as number }));
   return centroid(nights);
 }
