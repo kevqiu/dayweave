@@ -185,7 +185,7 @@ afterAll(() => {
 
 // --- a browser --------------------------------------------------------------
 
-const ORIGIN = "https://yvr.kocho.sh";
+const ORIGIN = "https://dayweave.io";
 
 /** One browser: it keeps its cookies, and it forgets them when it is new. */
 function browser(env: Record<string, unknown>, origin = ORIGIN) {

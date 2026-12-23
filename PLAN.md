@@ -133,7 +133,7 @@ the *invited, not yet joined* list — which a copyable link replaces outright.
 Everything on Cloudflare, declared in `alchemy.run.ts`.
 
 ```
-yvr.kocho.sh
+dayweave.io
    │
    ├── Worker "web"          React SPA (Vite) served from Workers Assets
    ├── Worker "api"          Hono. REST + WebSocket upgrade
@@ -902,7 +902,7 @@ Capacitor and put Google's native map underneath.
 | | Decision |
 |---|---|
 | App ID | `io.dayweave.app` on both stores. Permanent once published |
-| Domain | `dayweave.io`. `yvr.kocho.sh` redirects, path and all, so old invite links still work |
+| Domain | `dayweave.io`. `yvr.kocho.sh` is removed with no redirect, so its old invite links no longer work |
 | Store listing | Free, all countries, individual Apple account, contact `support@dayweave.io` |
 | Devices | iPhone, iPhone Duo and iPad, portrait and landscape |
 | Planner | In the app as well as on the web, Smart Plan included |

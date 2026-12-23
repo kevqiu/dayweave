@@ -17,11 +17,11 @@ without cancelling one already updating the shared Alchemy state.
 - refuses a dirty checkout and pins the current `HEAD` as `DEPLOY_COMMIT`;
 - deploys stage `dev` with Alchemy, which applies any new D1 migrations in
   `db/migrations/`;
-- verifies both origins (`https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev`
-  and `https://yvr.kocho.sh`): `/version` must report the commit, and the
+- verifies two origins (`https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev`
+  and `https://dayweave.io`): `/version` must report the commit, and the
   homepage must return 200 with the matching `X-Deploy-Commit` header and a
-  nonempty browser Maps key. Both checks retry a few times with a short wait
-  before failing, and the page error names the status, header value and
+  nonempty browser Maps key. Both checks retry before failing (`/version` on
+  `dayweave.io` for up to 8 minutes, for a new certificate), and the page error names the status, header value and
   whether the maps key was present.
 
 The nine variables must also exist as GitHub Actions repository secrets (or
@@ -59,15 +59,16 @@ repo:
 - **`GOOGLE_PLACES_KEY`** — server key, restricted by API to Places. Used by
   the Worker for place search.
 - **`GOOGLE_MAPS_BROWSER_KEY`** — browser key, restricted by HTTP referrer to
-  `yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/*` and `yvr.kocho.sh/*`. It is
+  `dayweave.io/*` and `yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/*`. It is
   embedded in the served page. Never share it with `GOOGLE_PLACES_KEY`.
 
-The OAuth web client's registered redirect URIs are:
+The OAuth web client's registered redirect URI is:
 
 ```
-https://yvr.kocho.sh/api/auth/callback/google
-https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/api/auth/callback/google
+https://dayweave.io/api/auth/callback/google
 ```
+
+Sign-in therefore fails on workers.dev.
 
 They depend on Better Auth's `basePath` (`/api/auth` in `src/worker/auth.ts`).
 Changing `basePath` or adding a hostname means updating these URIs in the

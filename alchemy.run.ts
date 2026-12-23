@@ -112,16 +112,15 @@ export const worker = await Worker("api", {
    * held in Alchemy's state with everything else. The route was deleted to
    * make room for it — the two cannot both hold a hostname.
    */
-  domains: ["yvr.kocho.sh"],
+  domains: ["dayweave.io"],
 
   /**
    * Kept alongside the custom domain, deliberately.
    *
    * INFRA.md used to say to drop this once the domain landed. Two reasons not
-   * to yet: `yvr.kocho.sh` is not on the session network allowlist, so the
-   * workers.dev hostname is the only one a session can reach to check its own
-   * work; and it is half of the redirect URI pair sign-in needs registered
-   * (INFRA.md item 4). Drop it when sign-in works on the custom domain.
+   * to yet: it is how a deploy is checked without the custom domain, and it is
+   * in the sign-in origins
+   * (INFRA.md item 4).
    */
   url: true,
 });
