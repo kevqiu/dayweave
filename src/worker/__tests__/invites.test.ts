@@ -1228,3 +1228,32 @@ describe("the day's weather", () => {
     expect((await jordan.get(`/api/trips/${tripId}/weather`)).status).toBe(404);
   });
 });
+
+describe("whose today it is", () => {
+  const iso = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+  async function runningTrip() {
+    const mika = browser(env);
+    await signIn(mika, MIKA);
+    const made = (await (await mika.post("/api/trips", { name: "Fukuoka", startDate: iso(-2), endDate: iso(3) })).json()) as { trip: { id: string } };
+    const path = `/api/trips/${made.trip.id}`;
+    expect((await mika.post(`${path}/stops/note`, { title: "Pick up the car" })).status).toBe(201);
+    return async (today?: string) => {
+      const response = await mika.request(path, today === undefined ? {} : { headers: { "x-today": today } });
+      return ((await response.json()) as { headerSubtitle: string }).headerSubtitle;
+    };
+  }
+
+  it("counts the day of the trip from the date the device sends", async () => {
+    const subtitle = await runningTrip();
+    expect(await subtitle(iso(1))).toMatch(/day 4 of 6$/);
+    expect(await subtitle(iso(-1))).toMatch(/day 2 of 6$/);
+  });
+
+  it("falls back to UTC for a date that is missing, malformed, or no timezone's today", async () => {
+    const subtitle = await runningTrip();
+    for (const sent of [undefined, "tomorrow", "2026-02-31", iso(2), iso(-2)]) {
+      expect(await subtitle(sent)).toMatch(/day 3 of 6$/);
+    }
+  });
+});

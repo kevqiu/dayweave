@@ -53,8 +53,7 @@ code.*
    for it now governs the invite link instead — and it is the one door that
    needs an unauthenticated read of a trip and a client that draws it with
    every edit control gone.
-3. **Fix "today" (see the bugs below).** One-line-ish, and wrong in a way that
-   matters to the whole premise of the app.
+3. **The phone apps (§12).** Capacitor around the existing UI, iOS first.
 4. **Bringing in a My Map (§3).** The KML parser is written and tested and the
    spike route works; nothing writes to `places` from it, nothing uses
    `sources`, and there is no hourly sync. `design/Import.dc.html` is drawn,
@@ -80,26 +79,17 @@ there is no way to sign in**, and everything is behind signing in.
 
 ### Known bugs
 
-1. **"Today" is computed in UTC, and the trip's own timezone is never read.**
-   `todayIso()` is `new Date().toISOString().slice(0, 10)` in both
-   `src/worker/index.ts` and the client. `trips.timezone` is written at
-   creation and read by nothing. In Japan before 09:00 local it is still
-   yesterday; in Vancouver after 17:00 it is already tomorrow. That decides the
-   TODAY tag, which day the trip opens on, the done/ahead colour of every pin
-   and card, the now line in the Planner, and "day 3 of 11". For an app whose
-   whole question is *what am I doing today, in the country I am standing in*,
-   this is the one to fix first.
-2. **Tap targets are under the floor, as §11 guessed.** Measured on a 375px
+1. **Tap targets are under the floor, as §11 guessed.** Measured on a 375px
    viewport: the Navigate / Visited / Add note buttons are **30px** tall and
    the search row's `+` is **32x32**. Apple asks 44 and Google 48. The
    artboards draw them at those sizes, so this is a real conflict between the
    spec and a device, and it needs settling rather than quietly rounding.
-3. **Bring in a My Map is still not wired.** The map controls, invitations,
+2. **Bring in a My Map is still not wired.** The map controls, invitations,
    and account menu are now functional; importing a My Map remains pending.
-4. **A failed write is announced and then forgotten.** The revert is right, but
+3. **A failed write is announced and then forgotten.** The revert is right, but
    there is no retry and nothing is queued, so an edit made on bad hotel wifi
    is simply lost. §2 promised better than this; see *Offline* above.
-5. **A drag cannot be undone.** A drop commits the moment you let go, and
+4. **A drag cannot be undone.** A drop commits the moment you let go, and
    §11.7 already names the fix — a toast reading *Moved to Sat Oct 3* with an
    Undo, which the op log makes cheap.
 
@@ -885,12 +875,64 @@ answers are folded in below and the live ones are listed in §0.*
    artboards draw them at those sizes, so this is the spec and a real device disagreeing, and it
    wants a decision — grow them and depart from the artboards, or keep them and extend the hit area
    invisibly the way the sheet handle already does.
-6. **Which timezone is "today"?** Not previously asked, and it turns out to matter more than
-   anything else in this list. The trip has a `timezone` column that nothing reads, and both the
-   Worker and the client ask UTC what day it is. See §0's bug list.
+6. ~~**Which timezone is "today"?**~~ **Settled: the device's.** The phone is in the country you are
+   standing in, so its date is the one that matters. The client sends it with every call and the
+   Worker falls back to UTC. `trips.timezone` is still read by nothing.
 7. **Undoing a drag.** There is no rearrange mode and so no Done button, which means a drop is
    committed the moment you let go. Still true of the sheet, and now of the Planner grid too. On a live shared list that wants an undo, most likely a toast
    reading "Moved to Sat Oct 3" with an Undo action. The op log in section 6 already makes this
    cheap, but nothing in the wireframes shows it yet.
 8. **Getting data out.** CSV export is cut from v1. Worth adding back before anyone trusts this with
    a trip they cannot afford to lose, since there is no longer a spreadsheet holding a second copy.
+
+## 12. Phone apps
+
+*Decided 2026-12-22. Only the first piece below is built.*
+
+**Capacitor, not a rewrite.** The phone UI already exists: the app bundles the page the Worker
+serves and adds a little native code around it. iOS ships first. Android builds from the same
+commit from the start, so iOS-only assumptions cannot creep in, and is released after iOS is
+approved. React Native or Swift is reconsidered only if the prototype feels wrong in the hand.
+
+**The prototype is a gate.** On a real iPhone, installed from Xcode: the map loads, dragging and
+the sheet feel right, Google sign-in completes. The map is the known risk, because its key is
+restricted by website and the app's pages are not served over `https`. If only the map fails, keep
+Capacitor and put Google's native map underneath.
+
+| | Decision |
+|---|---|
+| App ID | `io.dayweave.app` on both stores. Permanent once published |
+| Domain | `dayweave.io`. `yvr.kocho.sh` redirects, path and all, so old invite links still work |
+| Store listing | Free, all countries, individual Apple account, contact `support@dayweave.io` |
+| Devices | iPhone, iPhone Duo and iPad, portrait and landscape |
+| Planner | In the app as well as on the web, Smart Plan included |
+| Today | The device's own date, sent with every call |
+| Tap targets | Invisible hit areas where there is room. Nothing is redrawn |
+| Sign-in | Google and Apple, on the web and in the app |
+| Two sign-ins, one person | Settings connects a second one. If it already has an account, offer to merge: sign in to both, see which trips move, confirm. No undo |
+| Deleting an account | In Settings. Lists what goes and who inherits what, shows the account's email, and asks for it to be typed. Immediate, no undo |
+| Trips of a deleted owner | Shared: to the member who joined next earliest. Solo: deleted. Their stops on other trips stay, under an anonymous avatar |
+| Offline | Trips already opened can be read, app only. Signing out erases them. Edits still need signal |
+| Search limits | 50 a person and 300 in all each day, plus a cap in Google. Check the price before setting them |
+| Screens with no artboard | Built in the existing style, approved from screenshots |
+
+**Wide layouts, web and app alike.** From about 640px across, whatever the height, the Planner
+shows several days with **To be planned open beside them**; when room is short, a day goes before
+the tray does. The map on a sideways phone takes the desk's arrangement: days on the left, map on
+the right, a selected stop's details over the map.
+
+**Keeping them the same.** One client, one commit, one version tag. Every difference goes through
+one `isNativeApp` check in one file, and the UI tests run a second time with it on. The API only
+adds things while a released app still uses the old shape; the app sends its version, and the
+server can answer "update required". No live JavaScript updates in v1.
+
+**The order**, one pull request each:
+
+1. "Today" follows the device
+2. The move to `dayweave.io`
+3. Account deletion and the privacy page
+4. App sign-in, the iPhone prototype, and the Android build
+5. Sign in with Apple, connecting and merging accounts
+6. Landscape, iPad and Duo layouts
+7. Offline reading, invite links that open the app, the version check, search limits
+8. Store submission

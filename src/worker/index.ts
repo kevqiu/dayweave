@@ -310,7 +310,16 @@ const ON_A_TRIP_OF_MINE = `trip_id IN (SELECT trip_id FROM trip_members WHERE us
  */
 const NO_SUCH_TRIP = { error: "no such trip" } as const;
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+/**
+ * Today where the person is, which only their device knows: it sends its date
+ * on every call. No timezone is more than a day from UTC, so anything further
+ * out, or no date at all, falls back to UTC's.
+ */
+const todayFor = (c: Ctx) => {
+  const utc = new Date().toISOString().slice(0, 10);
+  const sent = c.req.header("x-today") ?? "";
+  return isIsoDate(sent) && Math.abs(daysBetween(utc, sent)) <= 1 ? sent : utc;
+};
 
 app.on("GET", ["/", "/settings", "/trips/:tripId", "/trips/:tripId/plan"], (c) => {
   c.header("X-Deploy-Commit", c.env.DEPLOY_COMMIT);
@@ -438,7 +447,7 @@ app.get("/api/trips", async (c) => {
 
   return c.json({
     me: me(viewer),
-    trips: await tripsFor(c.env.DB, viewer.id),
+    trips: await tripsFor(c.env.DB, viewer.id, todayFor(c)),
     // The card at the top of design/Trips.dc.html rides along rather than
     // costing a second call, because this is the screen every load opens on.
     invite: await pendingInvite(c, viewer.id),
@@ -469,7 +478,7 @@ app.post("/api/trips/:tripId/leave", async (c) => {
   return c.json({ ok: true });
 });
 
-async function tripsFor(db: D1Database, userId: string) {
+async function tripsFor(db: D1Database, userId: string, today: string) {
   const { results } = await db
     .prepare(
       `SELECT t.* FROM trips t
@@ -507,7 +516,7 @@ async function tripsFor(db: D1Database, userId: string) {
           stay.lat !== null && stay.lng !== null && Number.isFinite(stay.lat) && Number.isFinite(stay.lng) &&
           stay.check_in <= day.date && stay.check_out >= day.date,
         ).map((stay) => ({ lat: stay.lat!, lng: stay.lng! }))],
-      })), todayIso()).map((node) => ({ ...node, hue: days.find((day) => day.date === node.date)?.hue })),
+      })), today).map((node) => ({ ...node, hue: days.find((day) => day.date === node.date)?.hue })),
       // Dates, then the cities. With no stops the cities half is absent
       // rather than empty — section 4d is explicit about that.
       subtitle: cities.length ? `${range} · ${cities.join(", ")}` : range,
@@ -556,7 +565,7 @@ app.get("/api/trips/:tripId", async (c) => {
     members: listMembers(people),
     cities: citiesForTrip(days, stops),
     dateRange: dateRangeLabel(trip.start_date, trip.end_date),
-    headerSubtitle: headerSubtitle(trip.start_date, trip.end_date, stops.length),
+    headerSubtitle: headerSubtitle(trip.start_date, trip.end_date, stops.length, todayFor(c)),
     days: days.map((day) => ({
       ...day,
       // The date is the day's heading and cannot be wrong, so it keeps the
@@ -622,7 +631,7 @@ app.get("/api/trips/:tripId/weather", async (c) => {
   ]);
   const query = weatherQuery(
     toDayGeo(days, stops).map((day) => ({ id: day.id, date: day.date, point: dayPoint(day.date, day.stops, lodging) })),
-    todayIso(),
+    todayFor(c),
   );
   if (!query) return c.json({ days: {} });
 
@@ -846,11 +855,10 @@ app.post("/api/days/:dayId", async (c) => {
  * is running, and `· nothing planned yet` on a trip with no stops, which is
  * how `design/EmptyTrip.dc.html` writes it.
  */
-function headerSubtitle(startDate: string, endDate: string, stopCount: number): string {
+function headerSubtitle(startDate: string, endDate: string, stopCount: number, today: string): string {
   const range = dateRangeLabel(startDate, endDate);
   if (stopCount === 0) return `${range} · nothing planned yet`;
 
-  const today = todayIso();
   if (today >= startDate && today <= endDate) {
     const day = 1 + daysBetween(startDate, today);
     const total = 1 + daysBetween(startDate, endDate);
@@ -1248,7 +1256,7 @@ app.get("/api/stops/:stopId/move-options", async (c) => {
       time: stop.start_time,
     },
     candidates,
-    todayIso(),
+    todayFor(c),
   );
 
   const current = days.find((d) => d.id === stop.day_id);
