@@ -72,6 +72,7 @@ import {
 import { avatarColor, guestAvatarColor } from "./ui/tokens.ts";
 import { authFor, localDevEnabled } from "./auth.ts";
 import { page } from "./ui/page.ts";
+import { privacyPage } from "./ui/privacy.ts";
 import type { worker } from "../../alchemy.run.ts";
 
 type Env = typeof worker.Env;
@@ -325,6 +326,12 @@ app.on("GET", ["/", "/settings", "/trips/:tripId", "/trips/:tripId/plan"], (c) =
   c.header("X-Deploy-Commit", c.env.DEPLOY_COMMIT);
   // The browser key is public by design; the Places key stays server-side.
   return c.html(page(c.env.GOOGLE_MAPS_BROWSER_KEY, localDevEnabled(c.env, new URL(c.req.url))));
+});
+
+// Public: no session is looked up, so it opens signed out.
+app.get("/privacy", (c) => {
+  c.header("X-Deploy-Commit", c.env.DEPLOY_COMMIT);
+  return c.html(privacyPage(c.req.query("from") === "settings"));
 });
 
 app.get("/version", (c) => c.json({ commit: c.env.DEPLOY_COMMIT }));

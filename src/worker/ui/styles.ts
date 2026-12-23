@@ -1659,6 +1659,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 }
 .signin-google[disabled] { opacity: 0.6; }
 .signin-local { max-width: 360px; margin-top: 12px; flex-shrink: 0; }
+.signin-privacy { align-self: center; margin-top: 13px; padding: 4px 8px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; }
 .signin-google span:last-child { font-size: 15px; font-weight: 600; color: ${C.ink}; }
 /*
  * The G, and it is Google's now.
@@ -1811,6 +1812,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
   .splash .signin-sub { font-size: 17px; line-height: 1.65; max-width: 380px; margin-top: 24px; }
   .splash .signin-body > span { flex-grow: 0 !important; }
   .splash .signin-google { max-width: 360px; }
+  .splash .signin-privacy { align-self: flex-start; margin-left: 0; padding-left: 0; }
   .splash .signin-promise { max-width: 340px; margin-top: 20px; }
   .desk-title { flex-direction: row; align-items: center; gap: 16px; min-width: 0; }
   .desk-name { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1941,6 +1943,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 .smart-plan:disabled { opacity:.55; cursor:wait; }
 .tray-side > .smart-plan { margin:0 12px 10px; flex-shrink:0; }
 .settings-content { padding:24px 20px; overflow:auto; }
+.settings-privacy { display:inline-block; padding:6px; font-size:13px; font-weight:600; }
 .settings-intro { color:${C.inkSoft}; font-size:14px; line-height:1.5; margin:12px 0 28px; }
 .setting-row { margin:0 0 24px; padding:16px; border:1px solid ${C.border}; border-radius:14px; background:${C.card}; }
 .setting-row legend { font-size:16px; font-weight:600; padding:0 6px; }
