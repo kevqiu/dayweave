@@ -7,6 +7,8 @@
     "destroy": "alchemy destroy",
     "dev": "alchemy dev",
     "test": "vitest run",
+    "test:e2e": "node --test --test-concurrency=1 --test-reporter=spec scripts/e2e/browser.e2e.mjs",
+    "serve:test": "node scripts/e2e/serve.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -17,6 +19,9 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250927.0",
     "@types/node": "^22.20.2",
+    "esbuild": "0.25.12",
+    "miniflare": "4.20260708.1",
+    "playwright": "1.66.1",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   }
