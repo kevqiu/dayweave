@@ -1316,6 +1316,7 @@ function screenSignIn() {
         h("span", { text: state.signingIn ? "Taking you to Google…" : "Continue with Google" }, []),
       ]),
       window.__LOCAL_DEV__ ? h("button", { class: "btn-dark signin-local", onclick: signInLocally, text: "Continue locally" }, []) : null,
+      h("a", { class: "signin-privacy", href: "/privacy", text: "Privacy" }, []),
     ]),
   ], { tall: true });
 }
@@ -1444,6 +1445,7 @@ function screenSettings() {
       row("temperature", "Temperature unit", "Your preferred temperature scale.", [["C", "Celsius · °C"], ["F", "Fahrenheit · °F"]], "C"),
       row("distance", "Distance unit", "Used for distances throughout your trips.", [["km", "Kilometres · km"], ["mi", "Miles · mi"]], "km"),
       row("clock", "Clock", "How times are shown on your stops and in the Planner.", [["24", "24-hour · 21:00"], ["12", "12-hour · 9:00"]], "24"),
+      h("a", { class: "settings-privacy", href: "/privacy?from=settings", text: "Privacy" }, []),
     ]), noticeToast(),
   ], { tall: true });
 }

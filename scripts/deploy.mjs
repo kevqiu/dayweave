@@ -17,17 +17,27 @@ const result = spawnSync(process.execPath, ["node_modules/alchemy/bin/alchemy.js
 });
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
-for (const origin of ["https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev", "https://yvr.kocho.sh"]) {
+// A new custom domain can take several minutes to get its certificate. The wait
+// has to fit, with the rest of the job, inside the 15 minutes in deploy.yml.
+const origins = [
+  { origin: "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev", waitMs: 12_000 },
+  { origin: "https://dayweave.io", waitMs: 8 * 60_000 },
+];
+for (const { origin, waitMs } of origins) {
   let verified = false;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  let versionFailure = "";
+  const deadline = Date.now() + waitMs;
+  while (!verified && Date.now() < deadline) {
     try {
-      const response = await fetch(`${origin}/version`, { cache: "no-store" });
+      const response = await fetch(`${origin}/version`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
       verified = response.ok && (await response.json()).commit === commit;
-      if (verified) break;
-    } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+      versionFailure = `status ${response.status}`;
+    } catch (error) {
+      versionFailure = `fetch failed: ${error.cause?.code ?? error.message}`;
+    }
+    if (!verified) await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  if (!verified) throw new Error(`Deployment verification failed for ${origin}: expected ${commit}`);
+  if (!verified) throw new Error(`Deployment verification failed for ${origin}: expected ${commit}, last attempt ${versionFailure}`);
   let pageVerified = false;
   let failure = "";
   for (let attempt = 0; attempt < 6; attempt++) {

@@ -65,7 +65,7 @@ spend real money.
 | --- | --- | --- |
 | Worker | `yvr-kocho-sh-api-dev` | deployed |
 | URL | `https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev` | live |
-| Custom domain | `yvr.kocho.sh` | bound to the Worker, proxied AAAA, no route |
+| Custom domain | `dayweave.io` | the live host, declared in `alchemy.run.ts` |
 | D1 | `yvr-kocho-sh-dev-db` (`8c0a0c37-…`) | migrations 0001–0004 applied |
 | D1 tables | `user`, `session`, `account`, `verification` | Better Auth's |
 | D1 tables | `trip_invites` | reshaped by 0004: one copyable token per trip |
@@ -73,10 +73,10 @@ spend real money.
 | KV | `yvr-kocho-sh-dev-places-cache` | in use, 1 hour TTL |
 | R2 | `yvr-kocho-sh-dev-tiles` | created, empty, and staying that way — item 6 |
 | Durable Object | `TripRoom` | deployed, still a stub |
-| Zone | `kocho.sh` (`72e8cdb9…`) | on the account, wildcard DNS |
+| Zone | `dayweave.io` | on the account |
 | State store | `alchemy-state-service` | DO-backed, survives a container |
 | Google APIs | Places (New), Maps JavaScript | enabled; Static Maps and Map Tiles are not |
-| Google OAuth | web client, two redirect URIs | registered and working |
+| Google OAuth | web client, one redirect URI (`dayweave.io`) | see item 4 |
 | Cloudflare token | `49f7be3a…` | active, expires **2027-09-13** |
 | Deploys | `.github/workflows/deploy.yml` | on push to `main` — needs its nine secrets |
 
@@ -143,20 +143,20 @@ the day the state is lost anyway — a rotated token, a store deleted by hand �
 because without it that day ends with a deploy that cannot proceed and a
 database it will not touch.
 
-**3. `yvr.kocho.sh` is a Workers custom domain, not a route.** There was a
-hand-made route on the hostname, and **a Cloudflare route pattern with no path
-has an implied path of `/`** — so the front page would have loaded and every
-`/api/...` call would have fallen through to the zone's wildcard CNAME and a
-parking page. A custom domain has no path to get wrong and brings its own
-proxied record (`AAAA yvr.kocho.sh -> 100::`, which is Cloudflare's placeholder
-for proxied-only and is correct). The two cannot both hold a hostname, so the
-route was deleted to make room.
+**3. The app's hostname is a Workers custom domain, not a route.** It is
+`dayweave.io`; it replaced `yvr.kocho.sh` on 2026-12-23, with no redirect. A
+hand-made route on the old host matched only the front page, because **a
+Cloudflare route pattern with no path has an implied path of `/`**, so every
+`/api/...` call fell through. A custom domain has no path to get wrong and brings
+its own proxied record.
 
-`url: true` stays alongside it: `yvr.kocho.sh` is not on the session network
-allowlist, so the workers.dev hostname is the only one a session can reach to
-check its own work.
+`url: true` stays alongside it, so a deploy can be checked on workers.dev, which
+is on the session network allowlist.
 
-**4. Google sign-in is built.** Better Auth 1.7.4 in `src/worker/auth.ts`, its
+**4. Google sign-in is built.** *Since 2026-12-23 the live OAuth client accepts
+only `https://dayweave.io/api/auth/callback/google` (`yvr.kocho.sh` has since
+been removed); the URIs and measurements
+below describe the client before it.* Better Auth 1.7.4 in `src/worker/auth.ts`, its
 schema in migration 0003, the screen from `design/SignIn.dc.html`. Both
 redirect URIs are registered and Google serves its real sign-in page for the
 URL the Worker builds. `app_user` is dropped and the `yvr_dev_uid` cookie is no
@@ -226,9 +226,9 @@ litter breaks nothing while it sits there.
 
 **5. The map's browser key is deployed and working.** A different key from
 `GOOGLE_PLACES_KEY`, confirmed by comparing the string in the served page
-against both. **Its referrer list needs both hostnames** —
-`yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/*` and `yvr.kocho.sh/*` — because
-the app is served on both, and a list holding only the custom domain leaves
+against both. **Its referrer list needs every hostname** — `dayweave.io/*`,
+and `yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/*` — because
+the app is served on both, and a list missing workers.dev leaves
 every session's own check falling back to the drawn map. That fallback is also
 what a silent misconfiguration looks like: `RefererNotAllowedMapError` in the
 console, and the drawn map after 8 seconds.
@@ -255,7 +255,8 @@ for — some 400 m — is in neither source.
 **7. The Cloudflare token runs to 2027-09-13.** Extended rather than rolled, so
 the id and secret are unchanged. All eight permissions were re-checked live
 afterwards, since editing a token is a chance to drop one by accident: the
-account-level five and the three on the `kocho.sh` zone. An expired token
+account-level five and the three on the `kocho.sh` zone, the app's zone at the
+time. An expired token
 breaks deploys and nothing else — the Worker's bindings are baked in at deploy
 and it never calls this API, so the site would keep serving with nobody able to
 ship to it. The failure reads `1000 Invalid API Token`, which looks like a
@@ -306,12 +307,9 @@ was eventually checked.
   and `fonts.gstatic.com` are on the allowlist now, so Newsreader and Figtree
   load and a screenshot taken from here is typographically honest. This used to
   be the note that said they did not.
-- **`yvr.kocho.sh` cannot be reached from a session** — the proxy answers 403
-  to the CONNECT, because the host is not on the allowlist. Item 3 has landed,
-  so this is now the one thing stopping a session checking the custom domain
-  directly; add it to the allowlist (ENVIRONMENT.md §1) when that matters. The
-  workers.dev hostname serves the same Worker in the meantime, which is why
-  `url: true` stays in `alchemy.run.ts`.
+- **`dayweave.io` may not be on a session's allowlist.** The workers.dev
+  hostname serves the same Worker, which is why `url: true` stays in
+  `alchemy.run.ts`.
 - **`console.cloud.google.com` is blocked too**, and the Cloud Quotas API
   refuses API keys. See the top of this file: that is why the quotas are a job
   for a browser, and why it is better that way.
