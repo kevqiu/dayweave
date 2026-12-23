@@ -1,6 +1,6 @@
 // Fails when the live site is down. Each check gets several tries spread over a
 // few minutes, so a brief blip or a deploy in progress does not alert.
-const origin = process.env.LIVE_ORIGIN ?? "https://yvr.kocho.sh";
+const origin = process.env.LIVE_ORIGIN ?? "https://dayweave.io";
 const attempts = Number(process.env.CHECK_ATTEMPTS ?? 4);
 const waitMs = Number(process.env.CHECK_WAIT_MS ?? 60_000);
 

@@ -23,7 +23,7 @@ describe("an unhandled error in the Worker", () => {
     const env = { DB: brokenDatabase(`D1 is unavailable for ${EMAIL} at /i/${TOKEN}`) };
 
     const response = await app.request(
-      `https://yvr.kocho.sh/i/${TOKEN}?code=abc123`,
+      `https://dayweave.io/i/${TOKEN}?code=abc123`,
       { headers: { cookie: "session=very-secret-cookie" } },
       env as never,
     );
@@ -66,7 +66,7 @@ describe("an unhandled error in the Worker", () => {
 describe("GET /health/db", () => {
   it("says only that the database answered", async () => {
     const env = { DB: { prepare: () => ({ first: async () => ({ 1: 1 }) }) } };
-    const response = await app.request("https://yvr.kocho.sh/health/db", {}, env as never);
+    const response = await app.request("https://dayweave.io/health/db", {}, env as never);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
   });
@@ -74,7 +74,7 @@ describe("GET /health/db", () => {
   it("answers 503 without the reason when the database does not", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const env = { DB: brokenDatabase("no such table: trips") };
-    const response = await app.request("https://yvr.kocho.sh/health/db", {}, env as never);
+    const response = await app.request("https://dayweave.io/health/db", {}, env as never);
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ ok: false });
   });

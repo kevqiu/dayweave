@@ -35,7 +35,7 @@ Two things email you. Neither has been seen working in production yet.
 
 ### The site is down
 
-`.github/workflows/uptime.yml` checks `https://yvr.kocho.sh` about every 15
+`.github/workflows/uptime.yml` checks `https://dayweave.io` about every 15
 minutes: `/version`, the home page (including the Maps key) and `/health/db`
 (the database answers). A check has to fail four times, a minute apart, before
 the run fails. GitHub then emails one account. While the site stays down, every
