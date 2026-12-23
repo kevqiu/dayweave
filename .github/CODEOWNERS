@@ -1,0 +1,7 @@
+# Files that need Kevin's review before merging: auth, database migrations,
+# infrastructure/deploy, and the CI workflows themselves.
+/src/worker/auth.ts @kevqiu
+/db/migrations/ @kevqiu
+/alchemy.run.ts @kevqiu
+/scripts/deploy.mjs @kevqiu
+/.github/ @kevqiu
