@@ -33,10 +33,11 @@ describe("dayPoint", () => {
     expect(dayPoint("2026-10-03", [FUKUOKA, FUKUOKA], [stay])).toEqual(FUKUOKA);
   });
 
-  it("falls back to where you sleep that night, and not on the morning you check out", () => {
+  it("falls back to where you sleep that night, including the last night", () => {
     expect(dayPoint("2026-10-03", [], [stay])).toEqual(KAGOSHIMA);
     expect(dayPoint("2026-10-05", [], [stay])).toEqual(KAGOSHIMA);
-    expect(dayPoint("2026-10-06", [], [stay])).toBeNull();
+    expect(dayPoint("2026-10-06", [], [stay])).toEqual(KAGOSHIMA);
+    expect(dayPoint("2026-10-07", [], [stay])).toBeNull();
   });
 
   it("is nowhere for a day with neither", () => {
