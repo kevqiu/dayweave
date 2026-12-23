@@ -21,7 +21,6 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 // has to fit, with the rest of the job, inside the 15 minutes in deploy.yml.
 const origins = [
   { origin: "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev", waitMs: 12_000 },
-  { origin: "https://yvr.kocho.sh", waitMs: 12_000 },
   { origin: "https://dayweave.io", waitMs: 8 * 60_000 },
 ];
 for (const { origin, waitMs } of origins) {

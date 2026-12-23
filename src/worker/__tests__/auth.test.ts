@@ -6,7 +6,6 @@ const origin = (url: string) => originFor(new URL(url));
 describe("originFor", () => {
   it.each([
     "https://dayweave.io",
-    "https://yvr.kocho.sh",
     "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev",
   ])("keeps %s", (host) => {
     expect(origin(host + "/api/auth/sign-in/social")).toBe(host);

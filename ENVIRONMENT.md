@@ -44,8 +44,8 @@ fonts.gstatic.com
 
 That is what was on it as of 2026-09-13. Two more worth knowing about:
 
-- `yvr.kocho.sh` is **not** on it, so the custom domain cannot be opened from a
-  session at all. Add it the day INFRA.md item 3 lands.
+- `dayweave.io` is **not** on it, so add it to open the custom domain from a
+  session.
 - `www.google.com` came off it, which only affects running the My Maps spike
   from a session by hand.
 
@@ -123,14 +123,13 @@ Account-level, scoped to the one account:
 | Workers R2 Storage: Edit | Tiles and uploads |
 | Account Settings: Read | Alchemy resolves the account first |
 
-At zone level, scoped to `kocho.sh` and `dayweave.io` — **Zone: Read**, **DNS: Edit**,
-**Workers Routes: Edit**. All three are on the token as of 2026-09-13 and the
-custom domain is wired.
+At zone level, scoped to `dayweave.io` — **Zone: Read**, **DNS: Edit**,
+**Workers Routes: Edit**.
 
 In Cloudflare's current token UI these are not in the account permission list
 at all, which is where you will look for them first. Add a **second policy**,
 set its scope dropdown from *Entire Account* to **Specified Domains**, pick
-`kocho.sh`, and the list underneath becomes the domain permission set that has
+`dayweave.io`, and the list underneath becomes the domain permission set that has
 DNS and Workers Routes in it. Changing the existing policy's scope instead
 would take the Workers, KV, R2 and D1 permissions off the token.
 

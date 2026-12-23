@@ -31,7 +31,6 @@ type Env = typeof worker.Env;
  */
 const ORIGINS = [
   "https://dayweave.io",
-  "https://yvr.kocho.sh",
   "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev",
 ] as const;
 
