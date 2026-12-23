@@ -23,6 +23,12 @@
     "miniflare": "4.20260708.1",
     "playwright": "1.66.1",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "sharp": "^0.35.6",
+    "undici": "^7.30.5",
+    "ws": "^8.23.4"
   }
 }
