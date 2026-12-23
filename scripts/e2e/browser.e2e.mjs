@@ -104,10 +104,25 @@ for (const size of SIZES) {
       await page.waitForTimeout(150);
     };
 
-    test("sign in via Continue locally", async () => {
+    const privacyHeading = () => page.getByRole("heading", { level: 1, name: "Privacy" });
+
+    test("signed out, open privacy from sign-in and return", async () => {
       await page.goto(worker.origin + "/");
       await page.locator(".signin-local").waitFor();
       await shot("sign-in");
+      await page.getByRole("link", { name: "Privacy" }).click();
+      await page.waitForURL(worker.origin + "/privacy");
+      await privacyHeading().waitFor();
+      await shot("privacy");
+      await page.screenshot({ path: join(shotsDir, "privacy-full-" + size.tag + ".png"), fullPage: true });
+      await page.getByRole("link", { name: "Back to Dayweave" }).click();
+      await page.waitForURL(worker.origin + "/");
+      await page.locator(".signin-local").waitFor();
+    });
+
+    test("sign in via Continue locally", async () => {
+      await page.goto(worker.origin + "/");
+      await page.locator(".signin-local").waitFor();
       await page.getByRole("button", { name: "Continue locally" }).click();
       await page.waitForFunction(() => document.querySelectorAll(".trip-card").length >= 3);
       assert.equal(await page.locator(".signin-local").count(), 0);
@@ -121,6 +136,23 @@ for (const size of SIZES) {
         await page.getByText(label, { exact: true }).waitFor();
       }
       await shot("trips");
+    });
+
+    test("signed in, open privacy from Settings and return", async () => {
+      await page.locator(".me-avatar").click();
+      await page.locator(".me-menu button", { hasText: "Settings" }).click();
+      await page.waitForURL(worker.origin + "/settings");
+      const link = page.getByRole("link", { name: "Privacy" });
+      await link.scrollIntoViewIfNeeded();
+      await shot("settings");
+      await link.click();
+      await page.waitForURL(worker.origin + "/privacy?from=settings");
+      await privacyHeading().waitFor();
+      await page.getByRole("link", { name: "Back to Settings" }).click();
+      await page.waitForURL(worker.origin + "/settings");
+      await page.locator(".settings-content").waitFor();
+      await page.getByRole("button", { name: "Back to trips" }).click();
+      await page.locator(".trip-card").first().waitFor();
     });
 
     test("open a trip", async () => {
