@@ -53,6 +53,7 @@ This file is the map; the detailed rules live in `docs/`.
 | Implementation map, backtick traps, painting after render | `docs/implementation.md` |
 | Optimistic writes, refresh, provisional ids, failure notices | `docs/writes.md` |
 | Checks and the local Worker stand-in | `docs/checks.md` |
+| Deploy: how a release works, rollback, migrations, external keys | `docs/deploy.md` |
 
 ## Working rules
 

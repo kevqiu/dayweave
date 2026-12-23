@@ -28,10 +28,24 @@ for (const origin of ["https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev", "htt
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   if (!verified) throw new Error(`Deployment verification failed for ${origin}: expected ${commit}`);
-  const response = await fetch(origin);
-  const html = await response.text();
-  if (!response.ok || response.headers.get("x-deploy-commit") !== commit || !/window\.__MAPS_KEY__ = "[^"]/.test(html)) {
-    throw new Error(`Live page verification failed for ${origin}`);
+  let pageVerified = false;
+  let failure = "";
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const response = await fetch(origin, { cache: "no-store" });
+      const html = await response.text();
+      const header = response.headers.get("x-deploy-commit");
+      const hasMapsKey = /window\.__MAPS_KEY__ = "[^"]/.test(html);
+      if (response.ok && header === commit && hasMapsKey) {
+        pageVerified = true;
+        break;
+      }
+      failure = `status ${response.status}, X-Deploy-Commit ${header ?? "(missing)"}, maps key ${hasMapsKey ? "present" : "missing"}`;
+    } catch (error) {
+      failure = `fetch failed: ${error.message}`;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   }
+  if (!pageVerified) throw new Error(`Live page verification failed for ${origin}: ${failure}`);
   console.log(`Verified ${origin} at ${commit}`);
 }
