@@ -37,7 +37,9 @@ function h(tag, props, children) {
 const icon = (name, cls) => h("span", { class: cls || "", html: ICONS[name], style: "display:flex" }, []);
 
 async function api(path, options) {
-  const res = await fetch(path, options);
+  // The server cannot know what day it is where this device is, so it is told.
+  const headers = Object.assign({}, options && options.headers, { "x-today": todayIso() });
+  const res = await fetch(path, Object.assign({}, options, { headers }));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = new Error(data.error || "request failed");
@@ -6855,7 +6857,11 @@ function paintGridDrop() {
 
 /* ----------------------------------------------------------------- dates */
 
-function todayIso() { return new Date().toISOString().slice(0, 10); }
+// The device's own date, not UTC's: in Japan before 09:00 UTC is still on yesterday.
+function todayIso() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+}
 
 function daysBetween(a, b) {
   return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
