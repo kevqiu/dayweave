@@ -21,6 +21,7 @@ for (const level of ["error", "warn"]) {
 }
 window.gm_authFailure = () => report("gm_authFailure: Google rejected the Maps key for " + location.origin);
 document.addEventListener("securitypolicyviolation", (e) => report("csp violation " + e.blockedURI));
+window.addEventListener("unhandledrejection", (e) => report("unhandled rejection " + (e.reason?.stack || e.reason)));
 window.addEventListener("error", (e) => report("page error " + (e.message || e.target?.src || "unknown")), true);
 
 function notice(text) {

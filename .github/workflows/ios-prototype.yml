@@ -78,6 +78,7 @@ jobs:
               || { status=1; grep -E 'error:|failed|not on screen' "$RUNNER_TEMP/$name.log" | head -40; }
           done
           xcrun simctl io "$UDID" screenshot shots/99-end.png
+          cp "$RUNNER_TEMP"/test*.log shots/
           exit $status
       - name: Evidence from the app log
         if: always()

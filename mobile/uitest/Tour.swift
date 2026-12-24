@@ -36,7 +36,8 @@ final class Tour: XCTestCase {
 
     func testMapSheetAndDrag() {
         element("skip sign-in").tap()
-        let trip = element("Dazaifu, Kagoshima")
+        let trip = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Dazaifu, Kagoshima")).firstMatch
+        XCTAssertTrue(trip.waitForExistence(timeout: 30), "no trip card")
         shot("01-trips")
         trip.tap()
         let tab = element("Destinations")
