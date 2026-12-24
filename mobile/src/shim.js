@@ -133,7 +133,12 @@ const mapCheck = setInterval(() => {
   if (++checks === 5) clearInterval(mapCheck);
 }, 3000);
 
+// The web styles leave no room for the status bar. Without this the headers sit under the clock.
+const inset = document.createElement("style");
+inset.textContent = "body{background:#fbf7ee}#frame{margin-top:env(safe-area-inset-top);height:calc(100dvh - env(safe-area-inset-top))!important}";
+
 window.addEventListener("DOMContentLoaded", () => {
+  document.head.append(inset);
   probe();
   const text = localStorage.getItem(NOTICE);
   localStorage.removeItem(NOTICE);

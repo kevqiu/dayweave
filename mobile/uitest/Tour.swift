@@ -17,7 +17,11 @@ final class Tour: XCTestCase {
 
     func element(_ text: String) -> XCUIElement {
         let match = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-        XCTAssertTrue(match.waitForExistence(timeout: 30), "not on screen: " + text)
+        if !match.waitForExistence(timeout: 30) {
+            shot("failure")
+            print(app.webViews.firstMatch.debugDescription)
+            XCTFail("not on screen: " + text)
+        }
         return match
     }
 
