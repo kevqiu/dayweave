@@ -36,10 +36,10 @@ final class Tour: XCTestCase {
 
     func testMapSheetAndDrag() {
         element("skip sign-in").tap()
-        let trip = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Dazaifu, Kagoshima")).firstMatch
-        XCTAssertTrue(trip.waitForExistence(timeout: 30), "no trip card")
+        _ = element("Dazaifu, Kagoshima")
         shot("01-trips")
-        trip.tap()
+        // The card is one button to accessibility, so it is tapped where its text is drawn.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.375)).tap()
         let tab = element("Destinations")
         sleep(15)
         shot("02-trip-map")
