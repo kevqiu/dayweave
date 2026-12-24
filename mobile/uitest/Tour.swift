@@ -36,7 +36,7 @@ final class Tour: XCTestCase {
 
     func testMapSheetAndDrag() {
         element("skip sign-in").tap()
-        let trip = element("Kyushu")
+        let trip = element("Dazaifu, Kagoshima")
         shot("01-trips")
         trip.tap()
         let tab = element("Destinations")
