@@ -73,6 +73,7 @@ import {
 } from "./store.ts";
 import { avatarColor, guestAvatarColor } from "./ui/tokens.ts";
 import { authFor, localDevEnabled } from "./auth.ts";
+import { seedPage, seedSampleTrips, stagingMarks } from "./staging.ts";
 import { page } from "./ui/page.ts";
 import { privacyPage } from "./ui/privacy.ts";
 import type { worker } from "../../alchemy.run.ts";
@@ -100,6 +101,8 @@ app.onError((error, c) => {
   logUnhandled(error, c.req.method, route ?? "unmatched");
   return c.text("Internal Server Error", 500);
 });
+
+app.use("*", stagingMarks);
 
 app.get("/health", (c) => c.json({ ok: true }));
 
@@ -1635,6 +1638,20 @@ app.get("/api/_spike/my-map/:mid", async (c) => {
     sample: result.map.places.slice(0, 3),
     skipped: result.map.skipped,
   });
+});
+
+// --- staging only -----------------------------------------------------------
+
+app.get("/staging/seed", async (c) => {
+  if (c.env.STAGE !== "staging") return c.notFound();
+  const session = await authFor(c.env, new URL(c.req.url)).api.getSession({ headers: c.req.raw.headers });
+  return c.html(seedPage(Boolean(session)));
+});
+
+app.post("/api/staging/seed", async (c) => {
+  if (c.env.STAGE !== "staging") return c.notFound();
+  await seedSampleTrips(c.env.DB, c.get("viewer").id, todayFor(c));
+  return c.redirect("/", 303);
 });
 
 export default app;

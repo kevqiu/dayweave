@@ -1,0 +1,95 @@
+name: Deploy staging
+
+# Started by hand, so only people with write access can run it, and no pull
+# request can. Always run it from main and name the branch to deploy.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch of this repository to put on staging
+        required: true
+        default: main
+      reset:
+        description: Delete staging first, including its database
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  # The branch's own tests run here, where there are no secrets.
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The refs/heads/ prefix keeps pull request and fork refs out.
+          ref: refs/heads/${{ inputs.branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: commit
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # The files that decide what gets deployed, and where, must be main's. A
+      # branch cut before staging existed would otherwise claim dayweave.io, and
+      # another Alchemy version would update the state service production uses.
+      - name: Require main's deploy files
+        run: |
+          main="$GITHUB_SHA"
+          if ! git diff --exit-code --stat "$main" HEAD -- alchemy.run.ts alchemy.stages.ts scripts/deploy.mjs scripts/reset-staging.mjs; then
+            echo "::error::This branch's deploy files differ from main's. Merge main into it; deploy-file changes cannot be staged."
+            exit 1
+          fi
+          locked() { node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).packages['node_modules/alchemy'].version"; }
+          if [ "$(locked < package-lock.json)" != "$(git show "$main:package-lock.json" | locked)" ]; then
+            echo "::error::This branch locks a different Alchemy version from main."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+  deploy:
+    needs: check
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The commit that was checked, even if the branch has moved since. No
+      # npm cache in this workflow: it would be shared with production deploys.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Deploy to staging and verify the commit
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ALCHEMY_PASSWORD: ${{ secrets.ALCHEMY_PASSWORD }}
+          ALCHEMY_STATE_TOKEN: ${{ secrets.ALCHEMY_STATE_TOKEN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
+          GOOGLE_MAPS_BROWSER_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_KEY }}
+          # Staging is given a key derived from this one, never this one.
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          DO_NOT_TRACK: "1"
+          RESET: ${{ inputs.reset }}
+        run: |
+          if [ "$RESET" = "true" ]; then node scripts/reset-staging.mjs; fi
+          node scripts/deploy.mjs staging

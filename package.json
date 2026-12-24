@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "node scripts/deploy.mjs",
+    "deploy": "node scripts/deploy.mjs dev",
+    "deploy:staging": "node scripts/deploy.mjs staging",
     "destroy": "alchemy destroy",
     "dev": "alchemy dev",
     "test": "vitest run",
