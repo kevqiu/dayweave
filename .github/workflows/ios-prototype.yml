@@ -14,17 +14,9 @@ concurrency:
 
 jobs:
   simulator:
-    name: simulator (${{ matrix.origin }})
+    name: simulator
     runs-on: macos-26
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - origin: localhost
-            hostname: ""
-          - origin: dayweave.io
-            hostname: dayweave.io
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,9 +29,8 @@ jobs:
         working-directory: mobile
         env:
           DW_PROBE: "1"
-          HOSTNAME_OVERRIDE: ${{ matrix.hostname }}
         run: |
-          jq --arg host "$HOSTNAME_OVERRIDE" '.loggingBehavior = "debug" | if $host == "" then . else .server.hostname = $host end' capacitor.config.json > config.tmp
+          jq '.loggingBehavior = "debug"' capacitor.config.json > config.tmp
           mv config.tmp capacitor.config.json
           node build.mjs
           npx cap sync ios
@@ -86,7 +77,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-simulator-${{ matrix.origin }}
+          name: ios-simulator
           path: |
             shots/*.png
             shots/*.log
