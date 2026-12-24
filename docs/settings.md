@@ -12,3 +12,14 @@ Moved from `CLAUDE.md`.
   editor is hour, minute and AM/PM selects rather than `<input type="time">`,
   because a native time input draws the browser locale's clock whatever the
   setting says.
+
+- **Theme is a device preference in the avatar menu.** The menu offers
+  **System** (the default), **Light** and **Dark**. The choice is saved in
+  `localStorage` under `dayweave.theme`; System removes the key and follows
+  `prefers-color-scheme` live, while Light and Dark override the device. It is
+  not sent to the server and there is no database column. A small boot script
+  in `<head>`, before the stylesheet, sets `data-theme`, `color-scheme`,
+  `window.__THEME__` and the `theme-color` meta tag before the first paint, so
+  a saved dark theme does not flash light. `window.__setThemePreference` saves
+  and applies a choice, and `window.__onThemeChange` re-renders the app and
+  updates any open Google map. The privacy page runs the same boot script.

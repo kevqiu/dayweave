@@ -57,3 +57,29 @@ gone, and deliberately: a ramp has one axis, and past about day six the step
 between neighbouring days is smaller than the eye separates, so half of a
 three-week trip came out the same olive. The eight are as far apart on the
 wheel as the palette's register allows.
+
+## Light and dark
+
+`COLOR` is the light palette the artboards draw and is unchanged. `DARK_COLOR`
+is the dark palette: warm charcoal paper (`#1F1A15`), raised card
+(`#2A231C`), highlight (`#342B22`), cream ink (`#F4EBDD`), secondary ink
+(`#CFC2B0`), muted lines (`#B0A391`, `#A99C8A`, `#A69A88`), terracotta
+`#D99A80`, gold `#D9B04A` and link `#E8C08A`. Both palettes define the same
+keys, and `CSS` maps every key to `var(--c-kebab)`; `themeCss()` emits the
+light values on `:root` and the dark values on `:root[data-theme="dark"]`.
+The stylesheet and the privacy page read those variables rather than naming a
+colour, so a token changes in `tokens.ts` and nowhere else.
+
+Day, status and avatar colours keep their meaning in both themes. A day's
+stored colour is still the fill of its pins and dots; dark text and thin
+outlines use `dayInk`, which returns the stored hex in light and mixes it
+towards cream until it reaches 4.5:1 on the dark card. Dark pins and day dots
+get a cream ring, dark avatar initials are `#1F1A15`, and text on a brand
+button is `onBrand` (`#1F1A15` on gold). Past days and done stops stay
+quieter than live ones, but their dark opacity is raised so their text still
+meets the 4.5:1 floor.
+
+`src/worker/__tests__/theme.test.ts` checks token parity, the contrast of every
+dark text token on every surface, the boot script, `dayInk`, the page and
+privacy markup, the stylesheet and the map styles. The light palette is
+asserted unchanged.

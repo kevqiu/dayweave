@@ -1,4 +1,4 @@
-import { COLOR as C } from "./tokens.ts";
+import { COLOR, DARK_COLOR } from "./tokens.ts";
 
 /**
  * The Google map, styled down to the artboards' palette.
@@ -15,9 +15,12 @@ import { COLOR as C } from "./tokens.ts";
  *
  * The style is the classic JSON form on purpose. A cloud-based `mapId` would
  * move the palette out of this repo and into a console, where it could drift
- * away from `tokens.ts` with nothing here to show it had.
+ * away from `tokens.ts` with nothing here to show it had. Embedded JSON styles
+ * still work without a map ID, so the dark palette is a second array here and
+ * needs no Google Cloud change.
  */
-export function mapStyle(): unknown[] {
+export function mapStyle(theme: "light" | "dark" = "light"): unknown[] {
+  const C = theme === "dark" ? DARK_COLOR : COLOR;
   const paint = (color: string) => [{ color }];
 
   return [
@@ -30,17 +33,17 @@ export function mapStyle(): unknown[] {
     { elementType: "labels.text.fill", stylers: paint(C.grey) },
     { elementType: "labels.text.stroke", stylers: paint(C.mapFill) },
 
-    { featureType: "landscape.natural", elementType: "geometry", stylers: paint("#E2E9D7") },
-    { featureType: "poi.park", elementType: "geometry", stylers: paint("#E2E9D7") },
-    { featureType: "water", elementType: "geometry", stylers: paint("#D9E4E3") },
-    { featureType: "water", elementType: "labels.text.fill", stylers: paint("#7C9491") },
+    { featureType: "landscape.natural", elementType: "geometry", stylers: paint(C.mapPark) },
+    { featureType: "poi.park", elementType: "geometry", stylers: paint(C.mapPark) },
+    { featureType: "water", elementType: "geometry", stylers: paint(C.mapWater) },
+    { featureType: "water", elementType: "labels.text.fill", stylers: paint(C.mapWaterLabel) },
 
     // The artboards draw roads as pale cream ribbons, wider for the bigger ones.
-    { featureType: "road", elementType: "geometry", stylers: paint("#FCF9F2") },
+    { featureType: "road", elementType: "geometry", stylers: paint(C.mapRoad) },
     { featureType: "road", elementType: "geometry.stroke", stylers: [{ visibility: "off" }] },
-    { featureType: "road.highway", elementType: "geometry", stylers: paint("#FFFCF6") },
+    { featureType: "road.highway", elementType: "geometry", stylers: paint(C.mapRoadHighway) },
     { featureType: "road.local", elementType: "labels", stylers: [{ visibility: "off" }] },
-    { featureType: "administrative", elementType: "geometry", stylers: paint("#E7DFD0") },
+    { featureType: "administrative", elementType: "geometry", stylers: paint(C.mapGrid) },
   ];
 }
 
@@ -56,6 +59,7 @@ export function mapStyle(): unknown[] {
 
 /** The result being looked at: the one terracotta pin the artboard draws. */
 export function lookPinIcon(): string {
+  const C = COLOR;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40">` +
     `<path d="M16 37C12 31 3 23 3 15a13 13 0 0 1 26 0c0 8-9 16-13 22Z" fill="${C.card}" stroke="${C.ink}" stroke-width="2.5"/>` +

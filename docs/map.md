@@ -120,3 +120,14 @@ If the Maps script does not load within 8 seconds the drawn map comes back.
 That timeout is not decoration: on a network that drops the connection
 silently the script tag fires no event at all, and without it the map hangs
 forever. This is an app for basements.
+
+- **Dark theme restyles the Google map with embedded JSON styles.**
+  `mapStyle(theme)` in `gmap.ts` returns the light style unchanged or a dark
+  style built from `DARK_COLOR`. The page exposes both as
+  `window.__MAP_STYLE__` and `window.__MAP_STYLE_DARK__`; `mapStyles()` in
+  `client.ts` picks one from `data-theme`, and `window.__onThemeChange` calls
+  `setOptions({ styles })` on the open map and every cached trip-card map.
+  Embedded JSON `styles` work without a Map ID, so no Google Cloud change is
+  needed. Cloud-based styling would need a Map ID with a dark style; the app
+  does not use one. The drawn fallback map and the sign-in scene read the same
+  CSS variables, and `lookPinIcon()` keeps its light cream pin.

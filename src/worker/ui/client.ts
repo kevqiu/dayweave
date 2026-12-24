@@ -14,6 +14,64 @@ export const CLIENT = String.raw`
 const $ = (id) => document.getElementById(id);
 const ICONS = window.__ICONS__;
 
+/** A theme token's current value, for the few places a colour is not CSS. */
+function themeColor(key) {
+  try { return getComputedStyle(document.documentElement).getPropertyValue("--c-" + key).trim(); }
+  catch { return ""; }
+}
+
+/**
+ * A day's colour for text and thin outlines. Light returns the stored colour
+ * untouched; dark mixes it towards cream until it reads on the dark card, so
+ * a dark day colour stays legible without changing what is stored.
+ */
+function dayInk(hex) {
+  if (document.documentElement.dataset.theme !== "dark") return hex;
+  const parse = (value) => {
+    const raw = String(value || "").replace("#", "");
+    if (raw.length === 3) return [0, 1, 2].map((i) => parseInt(raw[i] + raw[i], 16));
+    if (raw.length < 6) return null;
+    return [0, 2, 4].map((i) => parseInt(raw.slice(i, i + 2), 16));
+  };
+  const rgb = parse(hex);
+  const bg = parse(themeColor("card") || "#2A231C");
+  const valid = (c) => c && c.every((v) => Number.isFinite(v));
+  if (!valid(rgb) || !valid(bg)) return hex;
+  const lum = (c) => {
+    const lin = c.map((v) => { const n = v / 255; return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4); });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  };
+  const contrast = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+  const cream = [244, 235, 221];
+  let out = rgb;
+  for (let mix = 0; mix <= 0.75; mix += 0.05) {
+    out = rgb.map((v, i) => Math.round(v + (cream[i] - v) * mix));
+    if (contrast(out, bg) >= 4.5) break;
+  }
+  return "#" + out.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+
+function themePreference() {
+  try {
+    const value = localStorage.getItem("dayweave.theme");
+    return value === "light" || value === "dark" ? value : "system";
+  } catch { return "system"; }
+}
+
+function chooseTheme(preference) {
+  if (typeof window.__setThemePreference === "function") window.__setThemePreference(preference);
+  else {
+    try { if (preference === "system") localStorage.removeItem("dayweave.theme"); else localStorage.setItem("dayweave.theme", preference); } catch {}
+    render();
+  }
+  const button = document.querySelector('.me-menu [data-theme-choice="' + preference + '"]');
+  if (button) button.focus();
+}
+
+function mapStyles() {
+  return document.documentElement.dataset.theme === "dark" ? window.__MAP_STYLE_DARK__ : window.__MAP_STYLE__;
+}
+
 /** Minimal element builder. Props starting with "on" become listeners. */
 function h(tag, props, children) {
   const el = document.createElement(tag);
@@ -938,12 +996,12 @@ async function paintTripMap(host) {
   let cached = tripMapCache.get(trip.id);
   if (!cached) {
     host.replaceChildren();
-    const map = new maps.Map(host, { center: points[0], zoom: 12, styles: window.__MAP_STYLE__, disableDefaultUI: true, gestureHandling: "none", draggableCursor: "pointer", keyboardShortcuts: false, clickableIcons: false });
+    const map = new maps.Map(host, { center: points[0], zoom: 12, styles: typeof mapStyles === "function" ? mapStyles() : window.__MAP_STYLE__, disableDefaultUI: true, gestureHandling: "none", draggableCursor: "pointer", keyboardShortcuts: false, clickableIcons: false });
     map.addListener("click", () => openTrip(trip.id));
     cached = { host, map, markers: [], key: null };
     tripMapCache.set(trip.id, cached);
   }
-  const key = JSON.stringify(points);
+  const key = JSON.stringify(points) + ":" + (document.documentElement.dataset.theme || "light");
   if (cached.key === key) return;
   cached.key = key;
   for (const marker of cached.markers) marker.setMap(null);
@@ -952,7 +1010,7 @@ async function paintTripMap(host) {
   for (const point of points) {
     const position = { lat: point.lat, lng: point.lng };
     bounds.extend(position);
-    cached.markers.push(new maps.Marker({ position, map: cached.map, clickable: false, icon: { path: maps.SymbolPath.CIRCLE, scale: 5, fillColor: point.hue, fillOpacity: 1, strokeColor: "#FFFCF6", strokeWeight: 2 } }));
+    cached.markers.push(new maps.Marker({ position, map: cached.map, clickable: false, icon: { path: maps.SymbolPath.CIRCLE, scale: 5, fillColor: point.hue, fillOpacity: 1, strokeColor: (typeof themeColor === "function" && themeColor("pin-ring")) || "#FFFCF6", strokeWeight: 2 } }));
   }
   cached.map.fitBounds(bounds, 24);
   maps.event.addListenerOnce(cached.map, "idle", () => { if (cached.map.getZoom() > 14) cached.map.setZoom(14); });
@@ -1451,10 +1509,26 @@ function screenSettings() {
 }
 
 function meMenu() {
+  const preference = themePreference();
+  const choice = (value, label) => h("button", {
+    type: "button",
+    class: "me-theme-choice" + (preference === value ? " on" : ""),
+    "data-theme-choice": value,
+    "aria-pressed": preference === value ? "true" : "false",
+    onclick: () => chooseTheme(value),
+  }, [label]);
   return h("div", { class: "me-menu" }, [
     state.me && state.me.email
       ? h("div", { class: "me-menu-who", text: state.me.email }, [])
       : null,
+    h("div", { class: "me-theme" }, [
+      h("div", { class: "me-theme-label", text: "Theme" }, []),
+      h("div", { class: "me-theme-options", role: "group", "aria-label": "Theme" }, [
+        choice("system", "System"),
+        choice("light", "Light"),
+        choice("dark", "Dark"),
+      ]),
+    ]),
     h("button", { text: "Settings", onclick: () => { state.meMenu = false; setRoute("/settings"); state.screen = "settings"; render(); } }, []),
     h("button", { text: "Sign out", onclick: signOut }, []),
   ]);
@@ -1727,7 +1801,7 @@ function pinLook(day, stop, open, number) {
       // not fade for a day being over, it does not fade for something else
       // being selected, and it does not go mini for being on another day.
       size: selected ? PIN.selected : PIN.full,
-      ring: selected ? "#33302B" : "#FFFCF6",
+      ring: selected ? ((typeof window !== "undefined" && window.__THEME__ === "dark") ? "#F4EBDD" : "#33302B") : "#FFFCF6",
       opacity: 1,
       roof: true,
       number: null,
@@ -1744,7 +1818,7 @@ function pinLook(day, stop, open, number) {
   return {
     fill: day.hue,
     size: selected ? PIN.selected : past ? (open ? 20 : 12) : open ? PIN.full : PIN.mini,
-    ring: selected ? "#33302B" : "#FFFCF6",
+    ring: selected ? ((typeof window !== "undefined" && window.__THEME__ === "dark") ? "#F4EBDD" : "#33302B") : "#FFFCF6",
     opacity,
     roof: false,
     // Only the open day is big enough to read a number in.
@@ -1981,7 +2055,7 @@ function deskRail() {
   list.append(
     h("div", { class: "day-wrap drop-zone" + (unplannedOpen ? " open" : ""), "data-day-id": "unplanned" }, [
       h("button", { class: "rail-day" + (unplannedOpen ? " open" : ""), "data-day-id": "unplanned", "aria-expanded": String(unplannedOpen), onclick: () => switchMapDay(unplannedOpen ? null : "unplanned") }, [
-        h("span", { class: "rail-hue", style: "background:#94897A" }, []),
+        h("span", { class: "rail-hue", style: "background:var(--c-unplanned)" }, []),
         h("span", { class: "rail-label", text: "To be planned" }, []),
         h("span", { class: "drop-here", text: "DROP HERE", hidden: true }, []),
         h("span", { class: "rail-count", text: String(trip.unplanned.length) }, []),
@@ -2019,11 +2093,11 @@ function railStop(day, stop) {
     }, [
       day.id === "unplanned" ? null : h("span", {
         class: stop.accommodation ? "stop-index bed" : "stop-index",
-        style: "color:" + (stop.accommodation ? PIN.bed : day.hue) + ";border-color:" + (stop.accommodation ? PIN.bed : day.hue),
+        style: "color:" + (stop.accommodation ? "var(--c-bed-ink)" : (typeof dayInk === "function" ? dayInk(day.hue) : day.hue)) + ";border-color:" + (stop.accommodation ? "var(--c-bed-ink)" : (typeof dayInk === "function" ? dayInk(day.hue) : day.hue)),
         html: stop.accommodation ? ICONS.houseHue : null,
         text: stop.accommodation ? null : String(routeNumbers(day)[stop.id] || ""),
       }, []),
-      stop.time ? h("span", { class: "rail-time", style: "color:" + day.hue, text: displayTime(stop.time) }, []) : null,
+      stop.time ? h("span", { class: "rail-time", style: "color:" + (typeof dayInk === "function" ? dayInk(day.hue) : day.hue), text: displayTime(stop.time) }, []) : null,
       h("div", { class: "stop-text" }, [
         h("span", { class: "rail-name" }, [stop.title, noteMark(stop)]),
         metaLine("rail-meta", hoursFor(day, stop), stop.note || displayDistance(stop.description)),
@@ -2050,7 +2124,7 @@ function deskDetail(stop) {
   const panel = h("div", { class: "desk-detail" }, [
     h("div", { class: "detail-head" }, [
       h("div", { class: "detail-when" }, [
-        h("span", { class: "detail-dot", style: "background:" + (day ? day.hue : "#94897A") }, []),
+        h("span", { class: "detail-dot", style: "background:" + (day ? day.hue : "var(--c-unplanned)") }, []),
         h("span", { text: when }, []),
         h("button", { class: "detail-close", "aria-label": "Close details", onclick: () => { state.selectedStopId = null; render(); } }, [icon("close")]),
       ]),
@@ -2346,9 +2420,9 @@ function mapLegend() {
       label,
     ]);
   return h("div", { class: "map-chip" }, [
-    key(open ? open.hue : "#6F9A6B", "#4E7A4B", "this day"),
-    key("#8C8C4C", "#96752F", "other days", true),
-    key("#BDB4A7", "#9A9184", "done", true),
+    key(open ? open.hue : "var(--c-today)", "var(--c-today-ink)", "this day"),
+    key("var(--c-legend-other)", "var(--c-ahead-ink)", "other days", true),
+    key("var(--c-legend-done)", "var(--c-grey)", "done", true),
   ]);
 }
 
@@ -2592,7 +2666,9 @@ function paintMyAccuracy(maps) {
     meCircle = null;
     return;
   }
-  const colour = me.live ? window.__HERE__.live : window.__HERE__.stale;
+  const live = (typeof themeColor === "function" && themeColor("here")) || window.__HERE__.live;
+  const stale = (typeof themeColor === "function" && themeColor("faint")) || window.__HERE__.stale;
+  const colour = me.live ? live : stale;
   const look = {
     center: me.at, radius, map: gmap, clickable: false, zIndex: 1,
     fillColor: colour, fillOpacity: 0.12, strokeColor: colour, strokeOpacity: 0.35, strokeWeight: 1,
@@ -2785,7 +2861,7 @@ function paintDayRoute(maps) {
   if (points.length < 2) return;
   const curve = smoothTrail(points);
   const icons = Array.from({ length: 24 }, (_, i) => ({
-    icon: { path: maps.SymbolPath.CIRCLE, scale: 1.6, fillColor: day.hue, fillOpacity: .55, strokeOpacity: 0 },
+    icon: { path: maps.SymbolPath.CIRCLE, scale: 1.6, fillColor: typeof dayInk === "function" ? dayInk(day.hue) : day.hue, fillOpacity: .55, strokeOpacity: 0 },
     offset: (i * 8) + "px", repeat: "192px",
   }));
   const line = new maps.Polyline({ map: gmap, path: curve, strokeOpacity: 0, clickable: false, zIndex: 5, icons });
@@ -2814,7 +2890,7 @@ async function paintMap() {
     gmap = new maps.Map(host, {
       center: { lat: 20, lng: 0 },
       zoom: 2,
-      styles: window.__MAP_STYLE__,
+      styles: typeof mapStyles === "function" ? mapStyles() : window.__MAP_STYLE__,
       disableDefaultUI: true,
       clickableIcons: false,
       keyboardShortcuts: false,
@@ -2823,6 +2899,8 @@ async function paintMap() {
       draggingCursor: "grabbing",
     });
   }
+
+  if (gmap && gmap.setOptions) gmap.setOptions({ styles: typeof mapStyles === "function" ? mapStyles() : window.__MAP_STYLE__ });
 
   for (const marker of gmarkers) marker.setMap(null);
   gmarkers = [];
@@ -3068,7 +3146,7 @@ function mapPins(day, wide) {
       const depth = wide ? 62 : 26;
       const legs = (points.length - 1) / 20;
       const dots = points.map((point, i) => '<circle class="trail-wave-dot" cx="' + (16 + (point.lng - minLng) / spanLng * 68) + '" cy="' + (14 + depth - (point.lat - minLat) / spanLat * depth) + '" r=".36" style="animation-duration:' + (legs * 4) + 's;animation-delay:-' + (legs * 4 - i / 20 * 4) + 's"/>').join("");
-      pins.unshift(h("div", { class: "map-trail-layer", html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" fill="' + day.hue + '">' + dots + '</svg>' }, []));
+      pins.unshift(h("div", { class: "map-trail-layer", html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" fill="' + (typeof dayInk === "function" ? dayInk(day.hue) : day.hue) + '">' + dots + '</svg>' }, []));
     }
   }
   return pins;
@@ -3278,7 +3356,7 @@ function sheetContents(hasStops) {
           "aria-expanded": String(unplannedOpen),
           onclick: toggleUnplanned,
         }, [
-          h("span", { class: "day-hue", style: "background:#94897A" }, []),
+          h("span", { class: "day-hue", style: "background:var(--c-unplanned)" }, []),
           h("div", { class: "day-head-text" }, [
             h("div", { class: "day-head-top" }, [
               h("span", { class: "day-label", text: "To be planned" }, []),
@@ -3302,7 +3380,7 @@ function sheetContents(hasStops) {
 }
 
 function unplannedDay() {
-  return { id: "unplanned", hue: "#94897A", stops: state.trip.unplanned || [] };
+  return { id: "unplanned", hue: (typeof themeColor === "function" && themeColor("unplanned")) || "#94897A", stops: state.trip.unplanned || [] };
 }
 
 function dayStays(day) {
@@ -3348,7 +3426,7 @@ function staysPanel() {
     const selected = state.selectedStayId === stay.id;
     out.push(h("div", { class: "stop stay-card" + (selected ? " selected" : "") }, [
       h("div", { class: "stay-row" }, [
-        h("span", { class: "stay-color", style: "background:" + PIN.bed }, []),
+        h("span", { class: "stay-color", style: "background:var(--c-bed)" }, []),
         h("button", { class: "stay-tap", "aria-expanded": String(selected), onclick: () => selectStay(stay) }, [
           h("span", { class: "stay-name", text: stay.name }, []),
           h("span", { class: "stay-when", text: stayRange(stay) }, []),
@@ -3738,8 +3816,8 @@ function stopCard(day, stop, showTimes, number) {
          */
         day.id === "unplanned" ? null : h("span", {
           class: stop.accommodation ? "stop-index bed" : "stop-index",
-          style: "color:" + (stop.accommodation ? PIN.bed : day.hue) +
-            ";border-color:" + (stop.accommodation ? PIN.bed : day.hue),
+          style: "color:" + (stop.accommodation ? "var(--c-bed-ink)" : (typeof dayInk === "function" ? dayInk(day.hue) : day.hue)) +
+            ";border-color:" + (stop.accommodation ? "var(--c-bed-ink)" : (typeof dayInk === "function" ? dayInk(day.hue) : day.hue)),
           html: stop.accommodation ? ICONS.houseHue : null,
           // Empty for a stop under the divider, which has no place in the
           // route until it has a time.
@@ -3748,7 +3826,7 @@ function stopCard(day, stop, showTimes, number) {
         showTimes
           ? h("span", {
               class: "stop-time",
-              style: "color:" + day.hue,
+              style: "color:" + (typeof dayInk === "function" ? dayInk(day.hue) : day.hue),
               text: displayTime(stop.time),
             }, [])
           : null,
@@ -4718,8 +4796,8 @@ function stopActions(day, stop, done, showTimes) {
   if (state.menuOpen) {
     wrap.append(
       h("div", {
-        style: "position:absolute;right:7px;bottom:34px;width:180px;border-radius:11px;background:#FFFCF6;" +
-          "border:1px solid #E4D9C5;box-shadow:0 6px 20px rgba(84,68,44,0.20);overflow:hidden;z-index:10",
+        style: "position:absolute;right:7px;bottom:34px;width:180px;border-radius:11px;background:var(--c-card);" +
+          "border:1px solid var(--c-border-warm);box-shadow:0 6px 20px rgba(84,68,44,0.20);overflow:hidden;z-index:10",
       }, [
         h("button", { class: "gpop-item", onclick: () => { state.menuOpen = false; openTime(stop); } }, [icon("calendar"), stop.time ? "Edit time" : "Set time"]),
         h("div", {
@@ -4729,11 +4807,11 @@ function stopActions(day, stop, done, showTimes) {
           icon("calendar"), h("span", { style: "font-size:13px;font-weight:500", text: "Move to date" }, []),
         ]),
         h("div", {
-          style: "display:flex;align-items:center;gap:9px;height:40px;padding:0 12px;border-top:1px solid #F1E9DA;cursor:pointer",
+          style: "display:flex;align-items:center;gap:9px;height:40px;padding:0 12px;border-top:1px solid var(--c-line);cursor:pointer",
           onclick: () => { state.menuOpen = false; removeStop(stop); },
         }, [
           icon("trash"),
-          h("span", { style: "font-size:13px;font-weight:500;color:#A06B52", text: "Remove from list" }, []),
+          h("span", { style: "font-size:13px;font-weight:500;color:var(--c-shut)", text: "Remove from list" }, []),
         ]),
       ]),
     );
@@ -5550,7 +5628,7 @@ function renderResults(container) {
       h("div", { class: "result-tile grey" }, [icon("pencilGrey")]),
       h("div", { class: "result-text" }, [
         h("span", { style: "font-size:13px;font-weight:600", text: noteRowTitle() }, []),
-        h("span", { style: "font-size:10.5px;color:#A0978A", text: "something to do, with no place attached" }, []),
+        h("span", { style: "font-size:10.5px;color:var(--c-meta)", text: "something to do, with no place attached" }, []),
       ]),
     ]),
   );
@@ -5652,7 +5730,7 @@ function addPlace(row) {
         time: s.startTime || "",
         status: "planned",
         author: state.me ? state.me.initials : "",
-        authorColor: state.me ? state.me.color : "#C4826A",
+        authorColor: state.me ? state.me.color : "var(--c-accent)",
         city: null,
         mapsUrl: null,
         location: row.location,
@@ -6459,7 +6537,7 @@ function gridColumn(day, span, band, flip) {
 
   if (wideNow() && state.search && state.search.dayId === day.id && state.search.startTime) {
     const top = PLAN.gridY(span, PLAN.minutesOf(state.search.startTime));
-    col.append(h("div", { class: "grid-add-ghost", style: "top:" + top + "px;border-color:" + day.hue, "aria-label": "Adding a place at " + displayTime(state.search.startTime) }, [icon("plus")]));
+    col.append(h("div", { class: "grid-add-ghost", style: "top:" + top + "px;border-color:" + (typeof dayInk === "function" ? dayInk(day.hue) : day.hue), "aria-label": "Adding a place at " + displayTime(state.search.startTime) }, [icon("plus")]));
   }
 
   if (isToday) {
@@ -6574,7 +6652,7 @@ function gridCard(day, stop, box, kind) {
       + (dragging ? " ghost" : ""),
     "data-stop-id": stop.id,
     title: stop.title + (flagged ? "\n" + clockText(check.note) : "") + (sub ? "\n" + sub : ""),
-    style: "top:" + box.top + "px;min-height:" + Math.max(44, box.height) + "px;--day-color:" + day.hue + ";--visited-color:" + mutedHue(day.hue),
+    style: "top:" + box.top + "px;min-height:" + Math.max(44, box.height) + "px;--day-color:" + (typeof dayInk === "function" ? dayInk(day.hue) : day.hue) + ";--visited-color:" + (typeof dayInk === "function" ? dayInk(mutedHue(day.hue)) : mutedHue(day.hue)),
     onclick: () => {
       if (suppressTap) { suppressTap = false; return; }
       const select = () => {
@@ -6605,7 +6683,7 @@ function gridCard(day, stop, box, kind) {
             // too narrow for both before the part that matters is cut off.
             ? [hoursFlag(check), sub ? " · " + sub : null]
             : [
-              kind !== "untimed" && stop.time ? h("span", { class: "gcard-time", style: "color:" + day.hue, text: displayTime(stop.time) }, []) : null,
+              kind !== "untimed" && stop.time ? h("span", { class: "gcard-time", style: "color:" + (typeof dayInk === "function" ? dayInk(day.hue) : day.hue), text: displayTime(stop.time) }, []) : null,
               kind !== "untimed" && stop.time && sub ? " · " : null,
               sub,
             ])
@@ -6881,7 +6959,16 @@ function rangeLabel(a, b) {
 
 /* ------------------------------------------------------------------ boot */
 
+window.__onThemeChange = () => {
+  if (!state.drag) render();
+  if (gmap && gmap.setOptions) gmap.setOptions({ styles: mapStyles() });
+  for (const cached of tripMapCache.values()) {
+    if (cached.map && cached.map.setOptions) cached.map.setOptions({ styles: mapStyles() });
+  }
+};
+
 (async function start() {
+  if (typeof window.__applyTheme === "function") window.__applyTheme();
   // A link that has been turned off redirects here saying so, rather than
   // dropping someone on the trips list with no idea what happened.
   const asked = new URLSearchParams(location.search);
