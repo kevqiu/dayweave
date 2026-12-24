@@ -123,6 +123,21 @@ export const worker = await Worker("api", {
    * (INFRA.md item 4).
    */
   url: true,
+
+  /**
+   * Workers Logs, holding only what the Worker writes itself.
+   *
+   * Invocation logs stay off because each one records the request URL, and
+   * `/i/<token>` is a working invite to whoever can read it. Traces record URLs
+   * too. Left unset, Alchemy sends `enabled: true` with Cloudflare's defaults,
+   * which include invocation logs.
+   */
+  observability: {
+    enabled: true,
+    headSamplingRate: 1,
+    logs: { enabled: true, headSamplingRate: 1, invocationLogs: false, persist: true },
+    traces: { enabled: false },
+  },
 });
 
 console.log(`worker  ${worker.url}`);

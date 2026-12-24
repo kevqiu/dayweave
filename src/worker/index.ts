@@ -2,6 +2,8 @@ import { isMapsLink, isShortMapsLink, placeNameInMapsUrl, withScheme } from "../
 import { smartPlan } from "../lib/smart-plan.ts";
 import { orderKeyAppend } from "../lib/order.ts";
 import { Hono, type Context } from "hono";
+import { matchedRoutes } from "hono/route";
+import { logUnhandled } from "../lib/error-log.ts";
 import { fetchMyMap } from "../lib/kml.ts";
 import {
   autocomplete,
@@ -87,7 +89,34 @@ interface Viewer {
 
 const app = new Hono<{ Bindings: Env; Variables: { viewer: Viewer } }>();
 
+/**
+ * Anything no route caught. The response is Hono's own default; what changes is
+ * the log line, which names the route's pattern and never the path, so an id or
+ * an invite token in the URL stays out of it.
+ */
+app.onError((error, c) => {
+  if ("getResponse" in error) return error.getResponse();
+  const route = matchedRoutes(c).map((r) => r.path).filter((path) => path !== "/api/*").at(-1);
+  logUnhandled(error, c.req.method, route ?? "unmatched");
+  return c.text("Internal Server Error", 500);
+});
+
 app.get("/health", (c) => c.json({ ok: true }));
+
+/**
+ * Whether the database answers, for the uptime check, which cannot sign in.
+ * It reads at most one row and says nothing about what is in it.
+ */
+app.get("/health/db", async (c) => {
+  c.header("cache-control", "no-store");
+  try {
+    await c.env.DB.prepare("SELECT 1 FROM trips LIMIT 1").first();
+    return c.json({ ok: true });
+  } catch (error) {
+    logUnhandled(error instanceof Error ? error : new Error(String(error)), "GET", "/health/db");
+    return c.json({ ok: false }, 503);
+  }
+});
 
 /* -------------------------------------------------------------- sign-in */
 

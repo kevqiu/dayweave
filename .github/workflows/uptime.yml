@@ -1,0 +1,27 @@
+name: Uptime
+
+# A failed run is the alert: GitHub emails it. Who receives that email, and how
+# to make sure it is you, is in docs/deploy.md under "Alerts".
+on:
+  schedule:
+    - cron: "7-59/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  live:
+    name: live
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node .github/scripts/check-live.mjs
