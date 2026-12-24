@@ -8,6 +8,7 @@ tour.add_dependency(app)
 tour.build_configurations.each do |config|
   config.build_settings.merge!(
     "TEST_TARGET_NAME" => "App",
+    "PRODUCT_NAME" => "$(TARGET_NAME)",
     "PRODUCT_BUNDLE_IDENTIFIER" => "io.dayweave.app.tour",
     "GENERATE_INFOPLIST_FILE" => "YES",
     "SWIFT_VERSION" => "5.0"
