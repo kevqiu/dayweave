@@ -1,0 +1,88 @@
+name: iOS prototype
+
+on:
+  pull_request:
+    paths: [mobile/**, .github/workflows/ios-prototype.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-prototype-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: simulator (${{ matrix.origin }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - origin: localhost
+            hostname: ""
+          - origin: dayweave.io
+            hostname: dayweave.io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm ci
+        working-directory: mobile
+      - name: Bundle the page and sync the iOS project
+        working-directory: mobile
+        env:
+          DW_PROBE: "1"
+          HOSTNAME_OVERRIDE: ${{ matrix.hostname }}
+        run: |
+          jq --arg host "$HOSTNAME_OVERRIDE" '.loggingBehavior = "debug" | if $host == "" then . else .server.hostname = $host end' capacitor.config.json > config.tmp
+          mv config.tmp capacitor.config.json
+          node build.mjs
+          npx cap sync ios
+      - name: Compile for the simulator, ad-hoc signed
+        run: |
+          xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { tail -100 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/xcodebuild.log"
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Boot a simulator and install the app
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name == "iPhone 17")][0].udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl location "$UDID" set 33.5904,130.4017
+          xcrun simctl privacy "$UDID" grant location io.dayweave.app
+      - name: Drive the app and take screenshots
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+        run: |
+          mkdir -p shots
+          xcrun simctl launch --console-pty "$UDID" io.dayweave.app > shots/app.log 2>&1 &
+          sleep 15
+          xcrun simctl io "$UDID" screenshot shots/00-launch.png
+          cd shots && maestro --device "$UDID" test ../mobile/maestro/flow.yaml
+      - name: Evidence from the app log
+        if: always()
+        run: grep -a 'DW-DIAG' shots/app.log | cut -c1-600 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator-${{ matrix.origin }}
+          path: |
+            shots/*.png
+            shots/app.log

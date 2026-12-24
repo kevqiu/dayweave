@@ -1,0 +1,64 @@
+appId: io.dayweave.app
+---
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 30000
+- takeScreenshot: 01-sign-in
+- tapOn: "Continue with Google"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 20000
+    optional: true
+- takeScreenshot: 02-google-prompt
+- tapOn:
+    text: "Continue"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*(Email or phone|accounts.google.com|Sign in).*"
+    timeout: 20000
+    optional: true
+- takeScreenshot: 03-google-page
+- tapOn:
+    text: "Cancel|Close"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 04-google-cancelled
+- tapOn: "Prototype: skip sign-in"
+- extendedWaitUntil:
+    visible: ".*Kyushu.*"
+    timeout: 20000
+- takeScreenshot: 05-trips
+- tapOn: ".*Kyushu.*"
+- extendedWaitUntil:
+    visible: "Destinations"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 06-trip
+- swipe:
+    start: 50%, 54%
+    end: 50%, 12%
+    duration: 600
+- waitForAnimationToEnd
+- takeScreenshot: 07-sheet-full
+- swipe:
+    start: 6%, 45%
+    end: 6%, 62%
+    duration: 2000
+- waitForAnimationToEnd
+- takeScreenshot: 08-after-drag
+- swipe:
+    start: 50%, 9%
+    end: 50%, 55%
+    duration: 600
+- waitForAnimationToEnd
+- takeScreenshot: 09-sheet-half
+- swipe:
+    start: 50%, 25%
+    end: 80%, 35%
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 10-map-panned
