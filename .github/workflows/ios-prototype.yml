@@ -1,0 +1,83 @@
+name: iOS prototype
+
+on:
+  pull_request:
+    paths: [mobile/**, .github/workflows/ios-prototype.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-prototype-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci
+        working-directory: mobile
+      - name: Bundle the page and sync the iOS project
+        working-directory: mobile
+        env:
+          DW_PROBE: "1"
+        run: |
+          jq '.loggingBehavior = "debug"' capacitor.config.json > config.tmp
+          mv config.tmp capacitor.config.json
+          node build.mjs
+          npx cap sync ios
+      - name: Boot a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name == "iPhone 17")][0].udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Compile the app and the tour for the simulator, ad-hoc signed
+        run: |
+          gem install xcodeproj --no-document
+          ruby mobile/uitest/add-target.rb
+          xcodebuild -project mobile/ios/App/App.xcodeproj -scheme Tour -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            build-for-testing > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { tail -100 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/xcodebuild.log"
+      - name: Run the app, drive it by touch and take screenshots
+        timeout-minutes: 20
+        env:
+          TEST_RUNNER_SHOTS: ${{ github.workspace }}/shots
+        run: |
+          mkdir -p shots
+          status=0
+          for name in testMapSheetAndDrag testGoogleSignIn; do
+            xcrun simctl uninstall "$UDID" io.dayweave.app || true
+            xcrun simctl install "$UDID" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
+            xcrun simctl location "$UDID" set 33.5904,130.4017
+            xcrun simctl privacy "$UDID" grant location io.dayweave.app
+            xcrun simctl launch --console-pty "$UDID" io.dayweave.app > "shots/app-$name.log" 2>&1 &
+            sleep 10
+            xcodebuild -project mobile/ios/App/App.xcodeproj -scheme Tour -destination "id=$UDID" \
+              -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"Tour/Tour/$name" \
+              test-without-building > "$RUNNER_TEMP/$name.log" 2>&1 \
+              || { status=1; grep -E 'error:|failed|not on screen' "$RUNNER_TEMP/$name.log" | head -40; }
+          done
+          xcrun simctl io "$UDID" screenshot shots/99-end.png
+          cp "$RUNNER_TEMP"/test*.log shots/
+          exit $status
+      - name: Evidence from the app log
+        if: always()
+        run: grep -a 'DW-DIAG' shots/app-*.log | cut -c1-600 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator
+          path: |
+            shots/*.png
+            shots/*.log
