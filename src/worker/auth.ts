@@ -34,6 +34,11 @@ const ORIGINS = [
   "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev",
 ] as const;
 
+/** Only the staging Worker is given `STAGE`, and it has no workers.dev address. */
+const STAGING_ORIGINS = ["https://staging.dayweave.io"] as const;
+
+const originsFor = (stage: string | undefined) => (stage === "staging" ? STAGING_ORIGINS : ORIGINS);
+
 /** `alchemy dev` serves on localhost, which is not a hostname to hard-code. */
 const isLocal = (url: URL) => url.hostname === "localhost" || url.hostname === "127.0.0.1";
 
@@ -67,9 +72,10 @@ function localSignIn(origin: string) {
   };
 }
 
-export function originFor(url: URL): string {
+export function originFor(url: URL, stage?: string): string {
   if (isLocal(url)) return url.origin;
-  return ORIGINS.find((o) => o === url.origin) ?? ORIGINS[0];
+  const origins = originsFor(stage);
+  return origins.find((o) => o === url.origin) ?? origins[0];
 }
 
 /**
@@ -86,7 +92,7 @@ let cache: { env: Env; instances: Map<string, Auth> } | null = null;
 export function authFor(env: Env, url: URL): Auth {
   if (!cache || cache.env !== env) cache = { env, instances: new Map() };
 
-  const origin = originFor(url);
+  const origin = originFor(url, env.STAGE);
   const existing = cache.instances.get(origin);
   if (existing) return existing;
 
@@ -118,7 +124,7 @@ function build(env: Env, origin: string) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: origin,
     basePath: "/api/auth",
-    trustedOrigins: [...ORIGINS],
+    trustedOrigins: [...originsFor(env.STAGE)],
     plugins: localDevEnabled(env, new URL(origin)) ? [localSignIn(origin)] : [],
 
     socialProviders: {

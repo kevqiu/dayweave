@@ -8,7 +8,13 @@ A push to `main` runs `.github/workflows/deploy.yml`: `npm ci`, `npm test`,
 `production` environment. The concurrency group `deploy-dev` queues runs
 without cancelling one already updating the shared Alchemy state.
 
-`scripts/deploy.mjs`:
+`npm run deploy` is `scripts/deploy.mjs dev`: stage `dev` is production. The
+script and `alchemy.run.ts` both refuse a missing or unknown stage, so
+`alchemy deploy` or `alchemy destroy` by hand needs `--stage dev` or
+`--stage staging`. Never rename the app (`yvr-kocho-sh`) or stage `dev`: the
+live database is named after them.
+
+`scripts/deploy.mjs dev`:
 
 - loads `.env` when present and requires all nine variables
   (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ALCHEMY_PASSWORD`,
@@ -28,6 +34,84 @@ The nine variables must also exist as GitHub Actions repository secrets (or
 environment secrets on `production`). Reuse the existing `ALCHEMY_PASSWORD`,
 `ALCHEMY_STATE_TOKEN` and `BETTER_AUTH_SECRET`; changing them breaks the
 state store or signs everyone out. See `ENVIRONMENT.md` and `INFRA.md`.
+
+## Staging
+
+`https://staging.dayweave.io`, for trying a risky change before it is live.
+Small changes can still go straight to `main`. It holds made-up trips only:
+never copy production data into it.
+
+### Put a branch on staging
+
+GitHub → **Actions** → **Deploy staging** → **Run workflow**. Leave "Use
+workflow from" on `main` and type the branch name in the **branch** field. Only
+people with write access can run it, and it takes branches of this repository
+only, not pull requests from forks.
+
+It runs the branch's tests and typecheck without secrets, then applies the
+branch's new migrations to the staging database, deploys, and checks
+`/version`, the home page (commit, Maps key, `noindex`) and `/health/db`. There
+is one staging site, so the last run wins.
+
+The run stops if the branch's `alchemy.run.ts`, `alchemy.stages.ts`,
+`scripts/deploy.mjs`, `scripts/reset-staging.mjs` or locked Alchemy version
+differ from `main`'s. For an older branch, merge `main` into it. A change to
+those files cannot be tried on staging: a branch cut before staging existed
+would claim `dayweave.io`, and a new Alchemy version would rewrite the state
+service production uses. For the same reason, never run
+`alchemy deploy --stage staging` by hand from a commit without
+`alchemy.stages.ts`.
+
+### Sample trips
+
+Sign in on staging, tap the **Staging** tab at the top of the page, then **Add
+sample trips**. Trips you already have are left alone.
+
+### Reset it
+
+Run the same workflow with **reset** ticked. It destroys the staging Worker,
+database, KV namespaces and bucket, checks the database is gone, then deploys
+the branch onto empty ones. The address can take a few minutes to get its
+certificate again.
+
+Reset when you switch between branches with different migrations. A migration
+is applied once, recorded by file name, and never undone:
+
+- going back to `main` leaves the other branch's tables and columns in place;
+- two branches with different files of the same name: the second one's is
+  silently skipped;
+- editing a migration that has already run on staging does nothing.
+
+### What differs from production
+
+| | Production | Staging |
+| --- | --- | --- |
+| Alchemy stage | `dev` | `staging` |
+| Address | `dayweave.io` and workers.dev | `staging.dayweave.io` only |
+| Worker | `yvr-kocho-sh-api-dev` | `yvr-kocho-sh-api-staging` |
+| D1, KV, R2, Durable Object | `…-dev-…` | its own, `…-staging-…` |
+| Session key | `BETTER_AUTH_SECRET` | derived from it, different |
+| Search engines | indexed | `X-Robots-Tag: noindex` |
+| Marked | no | **Staging** tab, `/staging/seed` |
+| Deployed by | push to `main` | by hand |
+
+The same Google OAuth client and both Google keys serve both, so **staging
+place searches and map loads count against production's quotas and bill**.
+Anyone with a Google account who finds the address can sign in to it.
+
+The Cloudflare Free plan's daily allowances are per account, so staging traffic
+also comes out of production's: 100,000 Worker requests, 1,000 KV writes,
+5 million D1 rows read and 100,000 written
+([Workers](https://developers.cloudflare.com/workers/platform/limits/),
+[KV](https://developers.cloudflare.com/kv/platform/pricing/),
+[D1](https://developers.cloudflare.com/d1/platform/pricing/)). Staging takes one
+of 10 D1 databases, two of 1,000 KV namespaces, one of 100 Workers, and one of
+the zone's 100 custom domains
+([D1](https://developers.cloudflare.com/d1/platform/limits/),
+[KV](https://developers.cloudflare.com/kv/platform/limits/),
+[Workers](https://developers.cloudflare.com/workers/platform/limits/)). It adds
+no charge; its empty R2 bucket is inside
+[R2's free tier](https://developers.cloudflare.com/r2/pricing/).
 
 ## Alerts
 
@@ -115,13 +199,15 @@ repo:
 - **`GOOGLE_PLACES_KEY`** — server key, restricted by API to Places. Used by
   the Worker for place search.
 - **`GOOGLE_MAPS_BROWSER_KEY`** — browser key, restricted by HTTP referrer to
-  `dayweave.io/*` and `yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/*`. It is
+  `dayweave.io/*`, `staging.dayweave.io/*` and
+  `yvr-kocho-sh-api-dev.yvr-kocho.workers.dev/*`. It is
   embedded in the served page. Never share it with `GOOGLE_PLACES_KEY`.
 
-The OAuth web client's registered redirect URI is:
+The OAuth web client's registered redirect URIs are:
 
 ```
 https://dayweave.io/api/auth/callback/google
+https://staging.dayweave.io/api/auth/callback/google
 ```
 
 Sign-in therefore fails on workers.dev.

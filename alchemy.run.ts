@@ -8,6 +8,9 @@ import {
   Worker,
 } from "alchemy/cloudflare";
 import { CloudflareStateStore } from "alchemy/state";
+import { checkStage, stagingAuthSecret } from "./alchemy.stages.ts";
+
+checkStage(process.argv.slice(2));
 
 // Pinned to the 0.x line on purpose. `npm install alchemy` resolves to a
 // 2.0.0-beta, which is a different, Effect-based API the project has not
@@ -43,6 +46,8 @@ const app = await alchemy("yvr-kocho-sh", {
    */
   adopt: true,
 });
+
+const staging = app.stage === "staging";
 
 const db = await D1Database("db", {
   name: `${app.name}-${app.stage}-db`,
@@ -99,7 +104,10 @@ export const worker = await Worker("api", {
     // credential and must never be in a page. Empty until one is provisioned,
     // and the map falls back to the drawn one. See INFRA.md.
     GOOGLE_MAPS_BROWSER_KEY: process.env.GOOGLE_MAPS_BROWSER_KEY ?? "",
-    BETTER_AUTH_SECRET: alchemy.secret(process.env.BETTER_AUTH_SECRET),
+    BETTER_AUTH_SECRET: alchemy.secret(
+      staging ? stagingAuthSecret(process.env.BETTER_AUTH_SECRET) : process.env.BETTER_AUTH_SECRET,
+    ),
+    ...(staging ? { STAGE: "staging" } : {}),
   },
   /**
    * A Workers custom domain, not a route.
@@ -112,7 +120,7 @@ export const worker = await Worker("api", {
    * held in Alchemy's state with everything else. The route was deleted to
    * make room for it — the two cannot both hold a hostname.
    */
-  domains: ["dayweave.io"],
+  domains: [staging ? "staging.dayweave.io" : "dayweave.io"],
 
   /**
    * Kept alongside the custom domain, deliberately.
@@ -122,7 +130,7 @@ export const worker = await Worker("api", {
    * in the sign-in origins
    * (INFRA.md item 4).
    */
-  url: true,
+  url: !staging,
 
   /**
    * Workers Logs, holding only what the Worker writes itself.
@@ -140,6 +148,6 @@ export const worker = await Worker("api", {
   },
 });
 
-console.log(`worker  ${worker.url}`);
+console.log(`worker  ${worker.url ?? "https://staging.dayweave.io"}`);
 
 await app.finalize();

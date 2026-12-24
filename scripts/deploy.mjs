@@ -1,6 +1,21 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
+// A new custom domain can take several minutes to get its certificate. The wait
+// has to fit, with the rest of the job, inside the 15 minutes in the workflows.
+const stages = {
+  dev: [
+    { origin: "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev", waitMs: 12_000 },
+    { origin: "https://dayweave.io", waitMs: 8 * 60_000 },
+  ],
+  staging: [{ origin: "https://staging.dayweave.io", waitMs: 8 * 60_000 }],
+};
+const stage = process.argv[2];
+if (!Object.hasOwn(stages, stage)) {
+  throw new Error(`Say which stage to deploy: dev (production) or staging, not ${stage ?? "nothing"}.`);
+}
+const staging = stage === "staging";
+
 if (existsSync(".env")) process.loadEnvFile(".env");
 const required = [
   "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "ALCHEMY_PASSWORD", "ALCHEMY_STATE_TOKEN",
@@ -11,19 +26,13 @@ if (missing.length) throw new Error(`Missing deployment variables: ${missing.joi
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 if (git("status", "--porcelain")) throw new Error("Commit or remove local changes before deploying.");
 const commit = git("rev-parse", "HEAD");
-const result = spawnSync(process.execPath, ["node_modules/alchemy/bin/alchemy.js", "deploy", "--stage", "dev"], {
+const result = spawnSync(process.execPath, ["node_modules/alchemy/bin/alchemy.js", "deploy", "--stage", stage], {
   stdio: "inherit",
-  env: { ...process.env, ALCHEMY_STAGE: "dev", DEPLOY_COMMIT: commit },
+  env: { ...process.env, ALCHEMY_STAGE: stage, DEPLOY_COMMIT: commit },
 });
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
-// A new custom domain can take several minutes to get its certificate. The wait
-// has to fit, with the rest of the job, inside the 15 minutes in deploy.yml.
-const origins = [
-  { origin: "https://yvr-kocho-sh-api-dev.yvr-kocho.workers.dev", waitMs: 12_000 },
-  { origin: "https://dayweave.io", waitMs: 8 * 60_000 },
-];
-for (const { origin, waitMs } of origins) {
+for (const { origin, waitMs } of stages[stage]) {
   let verified = false;
   let versionFailure = "";
   const deadline = Date.now() + waitMs;
@@ -46,16 +55,22 @@ for (const { origin, waitMs } of origins) {
       const html = await response.text();
       const header = response.headers.get("x-deploy-commit");
       const hasMapsKey = /window\.__MAPS_KEY__ = "[^"]/.test(html);
-      if (response.ok && header === commit && hasMapsKey) {
+      const hidden = !staging || Boolean(response.headers.get("x-robots-tag")?.includes("noindex"));
+      if (response.ok && header === commit && hasMapsKey && hidden) {
         pageVerified = true;
         break;
       }
-      failure = `status ${response.status}, X-Deploy-Commit ${header ?? "(missing)"}, maps key ${hasMapsKey ? "present" : "missing"}`;
+      failure = `status ${response.status}, X-Deploy-Commit ${header ?? "(missing)"}, maps key ${hasMapsKey ? "present" : "missing"}${hidden ? "" : ", noindex missing"}`;
     } catch (error) {
       failure = `fetch failed: ${error.message}`;
     }
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   if (!pageVerified) throw new Error(`Live page verification failed for ${origin}: ${failure}`);
+  if (staging) {
+    // Shows the migrations reached the new database.
+    const response = await fetch(`${origin}/health/db`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`Database check failed for ${origin}: status ${response.status}`);
+  }
   console.log(`Verified ${origin} at ${commit}`);
 }
