@@ -14,9 +14,10 @@ Moved from `CLAUDE.md`.
   Going the other way: `Trips.dc.html` draws the header avatar as a `<button>`
   in the terracotta reserved for you, and no artboard draws what it opens. An
   app you can sign in to and not out of is not finished, so it opens a menu
-  with the account's email and one item, *Sign out* — built like the stop's
-  kebab rather than like the trip menu, because it is a dropdown on a control
-  and not a layer over the screen.
+  with the account's email, a Theme group (*System*, *Light*, *Dark*), *Settings*
+  and *Sign out* — built like the stop's kebab rather than like the trip menu,
+  because it is a dropdown on a control and not a layer over the screen. The
+  theme choice is saved on the device only (see `docs/settings.md`).
 
   The `G` is Google's own mark now, in `icons.ts`. §5 called the artboard's
   dashed circle a placeholder and said Google ships the real one, so the

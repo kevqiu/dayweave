@@ -4,10 +4,15 @@ Moved from `CLAUDE.md`.
 
 ## Where it is implemented
 
-- `src/worker/ui/` — `tokens.ts` the palette and the day ramp, `icons.ts` the
-  SVGs, `styles.ts` the stylesheet, `map.ts` the drawn map, `client.ts` the
-  browser app, `page.ts` the document. No framework yet; PLAN.md §2 describes
-  a React app that does not exist.
+- `src/worker/ui/` — `tokens.ts` the light and dark palettes, the CSS variable
+  map, the theme boot script and the day ramp, `icons.ts` the SVGs,
+  `styles.ts` the stylesheet, `map.ts` the drawn map, `client.ts` the browser
+  app, `page.ts` the document. No framework yet; PLAN.md §2 describes a React
+  app that does not exist. `page.ts` and `privacy.ts` run `themeBootScript()`
+  before `<style>`, and `styles.ts` starts with `themeCss()`. The client's
+  `themeColor`, `dayInk`, `themePreference`, `chooseTheme` and `mapStyles`
+  helpers are guarded so the lifted-function tests keep working, and
+  `start()` calls `window.__applyTheme()` once the app is running.
 
   **`client.ts` is one big `String.raw` template, so it must contain no
   backticks at all** — comments included. Use `"a" + b` rather than a template

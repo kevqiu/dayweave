@@ -222,6 +222,80 @@ for (const size of SIZES) {
       await shot("planner");
     });
 
+    test("theme switcher in the user menu", async () => {
+      await page.goto(worker.origin + "/");
+      await page.locator(".trip-card").first().waitFor();
+      const rootTheme = () => page.evaluate(() => document.documentElement.dataset.theme);
+      const storedTheme = () => page.evaluate(() => localStorage.getItem("dayweave.theme"));
+      const metaColor = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+      const openMenu = async () => {
+        await page.locator(".me-avatar").click();
+        await page.locator(".me-menu").waitFor();
+      };
+      const choose = async (value) => {
+        await page.locator('.me-menu [data-theme-choice="' + value + '"]').click();
+      };
+
+      await openMenu();
+      assert.equal(await rootTheme(), "light");
+      assert.equal(await storedTheme(), null);
+      assert.equal(await page.locator('.me-menu [data-theme-choice="system"]').getAttribute("aria-pressed"), "true");
+
+      await choose("dark");
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      assert.equal(await storedTheme(), "dark");
+      assert.equal(await metaColor(), "#1F1A15");
+      assert.equal(await page.locator('.me-menu [data-theme-choice="dark"]').getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--c-paper").trim()),
+        "#1F1A15",
+      );
+
+      await page.reload();
+      await page.locator(".trip-card").first().waitFor();
+      assert.equal(await rootTheme(), "dark");
+      assert.equal(await metaColor(), "#1F1A15");
+
+      await openMenu();
+      await choose("light");
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      assert.equal(await storedTheme(), "light");
+      assert.equal(await metaColor(), "#FBF6EE");
+      await page.reload();
+      await page.locator(".trip-card").first().waitFor();
+      assert.equal(await rootTheme(), "light");
+
+      await openMenu();
+      await choose("system");
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      assert.equal(await storedTheme(), null);
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      assert.equal(await metaColor(), "#1F1A15");
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+
+      await choose("dark");
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await page.goto(worker.origin + "/privacy");
+      await privacyHeading().waitFor();
+      assert.equal(await rootTheme(), "dark");
+      assert.equal(await metaColor(), "#1F1A15");
+      const privacyColors = await page.evaluate(() => {
+        const body = getComputedStyle(document.body);
+        return { background: body.backgroundColor, color: body.color };
+      });
+      assert.equal(privacyColors.background, "rgb(31, 26, 21)");
+      assert.equal(privacyColors.color, "rgb(244, 235, 221)");
+
+      await page.goto(worker.origin + "/");
+      await page.locator(".trip-card").first().waitFor();
+      await openMenu();
+      await choose("system");
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      assert.equal(await storedTheme(), null);
+    });
+
     test("no uncaught page errors", () => {
       assert.deepEqual(pageErrors, []);
     });

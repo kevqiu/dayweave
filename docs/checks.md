@@ -17,3 +17,11 @@ them, and the same shims behind an `http.createServer` will serve the app on
 localhost for a real browser to open. That is not a substitute for looking at
 the deployed Worker — it has no Places key and no Maps key — but it is the
 difference between checking a route and guessing at one.
+
+`npm run test:e2e` drives Chromium at 1440x900 and 390x844 against the real
+Worker on a fresh local database. The theme test opens the avatar menu, checks
+the System default, switches to Dark and Light across reloads, checks the
+`theme-color` meta tag, lets System follow `emulateMedia({ colorScheme })`
+live, opens `/privacy` in dark and resets to System. `theme.test.ts` covers
+the token contrast, boot script, `dayInk`, page order and map styles without a
+browser.

@@ -1,4 +1,4 @@
-import { COLOR as C, FRAME, SANS, SERIF } from "./tokens.ts";
+import { CSS as C, FRAME, SANS, SERIF, themeCss } from "./tokens.ts";
 
 /**
  * The stylesheet, transcribed from `design/*.dc.html`.
@@ -11,7 +11,9 @@ import { COLOR as C, FRAME, SANS, SERIF } from "./tokens.ts";
  */
 export function styles(): string {
   return `
+${themeCss()}
 :root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
@@ -81,7 +83,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .trips-title { font-family: ${SERIF}; font-size: 21px; font-weight: 500; flex-grow: 1; }
 .me-avatar {
   width: 32px; height: 32px; border-radius: 50%; border: 1px solid ${C.border};
-  background: ${C.accent}; color: #FFF9F0; font-size: 12px; font-weight: 700; padding: 0;
+  background: ${C.accent}; color: ${C.avatarInk}; font-size: 12px; font-weight: 700; padding: 0;
 }
 .trips-scroll { flex-grow: 1; overflow-y: auto; padding-bottom: 76px; }
 .section-label {
@@ -96,35 +98,35 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: ${C.card}; overflow: hidden; width: calc(100% - 28px);
   padding: 0; text-align: left; display: block; color: inherit; font: inherit;
 }
-.trip-card-map { height: 62px; background: #E9F1E6; position: relative; overflow: hidden; }
+.trip-card-map { height: 62px; background: ${C.tripCardMapBg}; position: relative; overflow: hidden; }
 .trip-card-tools { position: absolute; top: 8px; right: 8px; z-index: 3; }
 .trip-card-settings { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid ${C.border}; border-radius: 6px; background: ${C.card}; color: ${C.ink}; box-shadow: 0 2px 8px #33302B18; font-size: 20px; line-height: 1; }
 .trip-card-menu { box-sizing: border-box; position: fixed; margin: 0; padding: 3px; width: 144px; border: 1px solid ${C.border}; border-radius: 8px; background: ${C.card}; box-shadow: 0 8px 24px #33302B24; }
-.trip-card-menu button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; color: #963F32; font: inherit; font-size: 12px; }
+.trip-card-menu button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; color: ${C.danger}; font: inherit; font-size: 12px; }
 .trip-card-menu button svg { width: 13px; height: 13px; }
 .trip-card-settings:hover, .trip-card-menu button:hover { background: ${C.highlight}; }
 .trip-card-settings:focus-visible, .trip-card-menu button:focus-visible, .trip-delete-actions button:focus-visible { outline: 2px solid ${C.brandInk}; outline-offset: 2px; }
 .trip-delete-dialog { box-sizing: border-box; width: min(420px, calc(100% - 32px)); margin: auto; padding: 24px; border: 1px solid ${C.border}; border-radius: 20px; background: ${C.card}; color: ${C.ink}; box-shadow: 0 16px 64px #33302B33; }
-.trip-delete-dialog::backdrop { background: #33302B80; }
+.trip-delete-dialog::backdrop { background: ${C.backdrop}; }
 .trip-delete-dialog h2 { margin: 0 0 12px; font-family: ${SERIF}; font-size: 25px; font-weight: 500; overflow-wrap: anywhere; }
 .trip-delete-dialog p { font-size: 14px; line-height: 1.6; color: ${C.inkSoft}; }
 .trip-delete-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .trip-delete-actions button { min-height: 44px; padding: 10px 16px; border: 1px solid ${C.border}; border-radius: 10px; background: ${C.paper}; color: ${C.ink}; font: inherit; }
-.trip-delete-actions .trip-delete-confirm { background: #963F32; border-color: #963F32; color: white; }
+.trip-delete-actions .trip-delete-confirm { background: ${C.dangerBg}; border-color: ${C.dangerBg}; color: ${C.dangerInk}; }
 .trip-delete-actions button:disabled { opacity: .6; cursor: wait; }
-.trip-delete-dialog .trip-delete-error { color: #963F32; }
+.trip-delete-dialog .trip-delete-error { color: ${C.danger}; }
 /* A day of the trip, placed on the strip by src/lib/preview.ts. 15px on a
    2.5px ring of the card's own cream, which is what the artboard draws. */
 .trip-card-node {
   position: absolute; width: 15px; height: 15px; border-radius: 50%;
-  border: 2.5px solid ${C.card}; transform: translate(-50%, -50%);
+  border: 2.5px solid ${C.dayRing}; transform: translate(-50%, -50%);
 }
 .trip-card-node.now { z-index: 2; }
 /* Over the nodes: the chip is a label on a map, and it carries the near-opaque
    ground the artboard gives it for exactly that reason. */
 .trip-card-day {
   position: absolute; right: 12px; top: 11px; font-size: 9.5px; font-weight: 700;
-  letter-spacing: 0.07em; color: ${C.todayInk}; background: rgba(255,252,246,0.92);
+  letter-spacing: 0.07em; color: ${C.todayInk}; background: ${C.tripCardDayBg};
   border-radius: 5px; padding: 3px 7px; z-index: 3;
 }
 .trip-card-body { padding: 11px 13px 13px; }
@@ -132,7 +134,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .trip-card-sub { font-size: 11.5px; color: ${C.grey}; margin-top: 3px; }
 .trip-card-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .trip-card-count { font-size: 11px; color: ${C.grey}; font-variant-numeric: tabular-nums; }
-.progress { height: 5px; border-radius: 3px; background: #EFE6D6; margin-top: 8px; overflow: hidden; }
+.progress { height: 5px; border-radius: 3px; background: ${C.progressTrack}; margin-top: 8px; overflow: hidden; }
 .progress > div { height: 100%; background: ${C.brandSolid}; }
 
 .trip-row {
@@ -149,7 +151,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .date-tile .m { font-size: 8.5px; font-weight: 700; color: ${C.aheadInk}; letter-spacing: 0.06em; }
 .date-tile .d { font-size: 14px; font-weight: 700; color: ${C.ink}; line-height: 1; }
 .date-tile.past .m { font-size: 8px; color: ${C.greyer}; }
-.date-tile.past .d { font-size: 13px; color: #8C8479; }
+.date-tile.past .d { font-size: 13px; color: ${C.dateTilePastInk}; }
 .trip-row-text { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0; }
 .trip-row-name { font-size: 14.5px; font-weight: 600; }
 .trip-row.past .trip-row-name { font-size: 13.5px; font-weight: 500; color: ${C.inkSoft}; }
@@ -158,7 +160,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .avatars { display: flex; }
 .avatars > span {
-  width: 24px; height: 24px; border-radius: 50%; color: #FFF9F0; font-size: 9px;
+  width: 24px; height: 24px; border-radius: 50%; color: ${C.avatarInk}; font-size: 9px;
   font-weight: 700; display: flex; align-items: center; justify-content: center;
   border: 2px solid ${C.card};
 }
@@ -166,15 +168,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .avatars.small > span { width: 22px; height: 22px; font-size: 8.5px; margin-left: 0; }
 .avatars.small > span + span { margin-left: -7px; }
 /* "+2" when the stack is longer than the bar can hold. design/Main.dc.html. */
-.avatars > span.more { background: #EFE7DA; color: #8C8479; }
+.avatars > span.more { background: ${C.moreBg}; color: ${C.moreInk}; }
 
 .trips-foot {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px 18px;
-  background: linear-gradient(to top, ${C.paper} 68%, rgba(251,246,238,0));
+  background: linear-gradient(to top, ${C.paper} 68%, ${C.paperFade});
 }
 .btn-dark {
   width: 100%; height: 40px; border-radius: 10px; border: none; background: ${C.brandButton};
-  color: ${C.ink}; font-size: 14px; font-weight: 600;
+  color: ${C.onBrand}; font-size: 14px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .btn-dark:disabled { opacity: 0.4; }
@@ -194,14 +196,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: ${C.noticeBg}; padding: 10px 12px; display: flex; align-items: center; gap: 10px;
 }
 .invite-card > .who {
-  width: 32px; height: 32px; border-radius: 50%; color: #FFF9F0; font-size: 11px;
+  width: 32px; height: 32px; border-radius: 50%; color: ${C.avatarInk}; font-size: 11px;
   font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .invite-text { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0; }
 .invite-text .line { font-size: 12.5px; font-weight: 600; }
 .invite-text .when { font-size: 10.5px; color: ${C.noticeInk}; }
 .invite-join {
-  height: 30px; border-radius: 8px; border: none; background: ${C.brandButton}; color: ${C.ink};
+  height: 30px; border-radius: 8px; border: none; background: ${C.brandButton}; color: ${C.onBrand};
   font-family: ${SANS}; font-size: 12px; font-weight: 600; padding: 0 13px; flex-shrink: 0;
 }
 .invite-join:disabled { opacity: 0.5; }
@@ -232,7 +234,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .link-head-text .t { font-size: 13px; font-weight: 600; }
 .link-head-text .s { font-size: 10.5px; color: ${C.grey}; }
 .toggle {
-  width: 42px; height: 25px; border-radius: 999px; background: #E4D9C5; border: 0; padding: 2px;
+  width: 42px; height: 25px; border-radius: 999px; background: ${C.toggleOff}; border: 0; padding: 2px;
   display: flex; align-items: center; justify-content: flex-start; flex-shrink: 0;
 }
 .toggle[aria-pressed="true"] { background: ${C.brandButton}; justify-content: flex-end; }
@@ -242,7 +244,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border-radius: 9px; background: ${C.highlight}; padding: 9px 11px;
 }
 .link-row .url {
-  font-size: 11px; color: #8C8479; flex-grow: 1; min-width: 0;
+  font-size: 11px; color: ${C.linkUrl}; flex-grow: 1; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .link-row button {
@@ -256,7 +258,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border-top: 1px solid ${C.line};
 }
 .person-row > .who {
-  width: 32px; height: 32px; border-radius: 50%; color: #FFF9F0; font-size: 12px;
+  width: 32px; height: 32px; border-radius: 50%; color: ${C.avatarInk}; font-size: 12px;
   font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .person-text { display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0; }
@@ -312,16 +314,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
       font-size: 10px; font-weight: 700; color: ${C.greyer}; }
 .cal button {
   height: 34px; display: flex; align-items: center; justify-content: center;
-  font-size: 13px; color: #4A443C; font-variant-numeric: tabular-nums;
+  font-size: 13px; color: ${C.calInk}; font-variant-numeric: tabular-nums;
   background: transparent; border: 0; padding: 0; font-family: ${SANS};
 }
-.cal button.off { color: #CFC6B8; pointer-events: none; }
+.cal button.off { color: ${C.calOff}; pointer-events: none; }
 .cal button.in { background: ${C.brandWash}; }
 .cal button.s { background: ${C.brandWash}; border-radius: 999px 0 0 999px; }
 .cal button.e { background: ${C.brandWash}; border-radius: 0 999px 999px 0; }
 .cal button.s.e { border-radius: 999px; }
 .cal .cap {
-  width: 28px; height: 28px; border-radius: 50%; background: ${C.brandButton}; color: ${C.ink};
+  width: 28px; height: 28px; border-radius: 50%; background: ${C.brandButton}; color: ${C.onBrand};
   font-weight: 700; display: flex; align-items: center; justify-content: center;
 }
 /* Today, so a calendar opened on a month you did not choose still says where
@@ -347,7 +349,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-family: ${SERIF}; font-size: 17px; font-weight: 500; letter-spacing: -0.01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.trip-bar-sub { font-size: 10.5px; color: #8C8479; letter-spacing: 0.01em; }
+.trip-bar-sub { font-size: 10.5px; color: ${C.tripBarSub}; letter-spacing: 0.01em; }
 .trip-bar .avatars > span { border-color: ${C.paper}; font-size: 10.5px; font-weight: 600; }
 .round-btn {
   width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; border: 1px solid ${C.borderWarm};
@@ -356,7 +358,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .map { position: absolute; top: 50px; left: 0; right: 0; bottom: 0; background: ${C.map}; overflow: hidden; }
 .map-chip {
   position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 8px;
-  background: rgba(255,252,246,0.94); border: 1px solid ${C.borderWarm}; border-radius: 999px;
+  background: ${C.mapChipBg}; border: 1px solid ${C.borderWarm}; border-radius: 999px;
   padding: 5px 10px 5px 9px; box-shadow: 0 1px 3px rgba(80,66,44,0.08);
 }
 .map-chip .empty { font-size: 10.5px; color: ${C.grey}; }
@@ -378,7 +380,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   box-sizing: border-box; border-radius: 50%;
 }
 .me-dot > i {
-  background: ${C.faint}; border: 2.5px solid ${C.card};
+  background: ${C.faint}; border: 2.5px solid ${C.pinRing};
   box-shadow: 0 1px 4px rgba(70,58,40,0.28);
 }
 .me-dot.live > i { background: ${C.here}; }
@@ -397,7 +399,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .pin { position: absolute; transform: translate(-50%, -50%); }
 .pin > i {
   display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; border: 2.5px solid ${C.card};
+  border-radius: 50%; border: 2.5px solid ${C.pinRing};
   box-shadow: 0 2px 6px rgba(70,58,40,0.22);
   color: ${C.card}; font-family: ${SANS}; font-weight: 700; line-height: 1;
   font-style: normal;
@@ -418,8 +420,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
    both the Apple and Google tap floors (PLAN.md section 11, item 5). This
    extends what a thumb can catch to about 34px without moving anything. */
 .grabber::after { content: ""; position: absolute; left: 0; right: 0; top: -9px; bottom: -10px; }
-.grabber > i { width: 38px; height: 4px; border-radius: 3px; background: #DCD1BD; display: block; }
-.sheet.full .grabber > i { background: #C9BDA6; }
+.grabber > i { width: 38px; height: 4px; border-radius: 3px; background: ${C.grabber}; display: block; }
+.sheet.full .grabber > i { background: ${C.grabberFull}; }
 
 /* Main.dc.html toggles the sheet between 312 and 617 of its 667, so the full
    state is everything below the 50px top bar. Kept as a ratio and a calc so a
@@ -459,7 +461,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
    4px detail on a header and it does not dim when the day is closed. */
 .day-hue {
   width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
-  border: 2.5px solid ${C.card}; box-shadow: 0 1px 3px rgba(70,58,40,0.22);
+  border: 2.5px solid ${C.dayRing}; box-shadow: 0 1px 3px rgba(70,58,40,0.22);
 }
 .day-head-text { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; }
 .day-head-top { display: flex; align-items: baseline; gap: 7px; }
@@ -519,7 +521,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .swatches { display: flex; align-items: center; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
 .swatch {
   width: 26px; height: 26px; border-radius: 50%; padding: 0; flex-shrink: 0;
-  border: 2.5px solid ${C.card}; box-shadow: 0 0 0 1px rgba(120,108,90,0.22);
+  border: 2.5px solid ${C.dayRing}; box-shadow: 0 0 0 1px rgba(120,108,90,0.22);
   display: flex; align-items: center; justify-content: center;
 }
 /* The chosen one wears the ink ring a selected pin wears. */
@@ -548,7 +550,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 11.5px; font-weight: 600; color: ${C.inkSoft}; padding: 0 6px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.sheet-tab.on { background: ${C.brandButton}; border-color: ${C.brandInk}; color: ${C.ink}; }
+.sheet-tab.on { background: ${C.brandButton}; border-color: ${C.brandInk}; color: ${C.onBrand}; }
 
 .stay-row {
   display: flex; align-items: center; gap: 11px; padding: 0 14px; height: 52px;
@@ -628,7 +630,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .stop-meta:empty { display: none; }
 .stop-author {
-  width: 17px; height: 17px; border-radius: 50%; color: #FFF9F0; font-size: 7.5px;
+  width: 17px; height: 17px; border-radius: 50%; color: ${C.avatarInk}; font-size: 7.5px;
   font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .stop.done .stop-author { opacity: 0.45; }
@@ -688,7 +690,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* The slot the row came from, held open while it is in the air. */
 .stop.ghost { opacity: 0.45; }
 .stop.ghost .stop-row {
-  border: 1px dashed #C7B98F; border-radius: 10px; background: transparent;
+  border: 1px dashed ${C.dashed}; border-radius: 10px; background: transparent;
 }
 
 /* The row itself, in the air and following the finger. */
@@ -709,7 +711,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 /* A collapsed day the stop can be dropped on to. */
-.day-head.droppable { background: ${C.noticeBg}; border-bottom: 1px dashed #C7B98F; }
+.day-head.droppable { background: ${C.noticeBg}; border-bottom: 1px dashed ${C.dashed}; }
 .day-head .drop-here {
   font-size: 10.5px; font-weight: 700; color: ${C.aheadInk}; letter-spacing: 0.04em; white-space: nowrap;
 }
@@ -743,8 +745,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .stop-actions { padding: 0 7px 7px 36px; position: relative; }
 .stop-note { display: flex; gap: 6px; padding-bottom: 7px; }
-.stop-note > i { width: 2px; border-radius: 2px; background: #E0D5BF; flex-shrink: 0; }
-.stop-note > span { font-size: 10.5px; color: #736C62; line-height: 1.4; }
+.stop-note > i { width: 2px; border-radius: 2px; background: ${C.noteBar}; flex-shrink: 0; }
+.stop-note > span { font-size: 10.5px; color: ${C.noteInk}; line-height: 1.4; }
 .action-row { display: flex; gap: 6px; }
 .action {
   flex-grow: 1; flex-basis: 0; min-width: 0; height: 30px; border-radius: 8px;
@@ -752,7 +754,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 11px; font-weight: 600; display: flex; align-items: center;
   justify-content: center; gap: 4px; padding: 0;
 }
-.action.dark { border: none; background: ${C.brandButton}; color: ${C.ink}; }
+.action.dark { border: none; background: ${C.brandButton}; color: ${C.onBrand}; }
 .action.on { background: ${C.brandWash}; border-color: ${C.brandLight}; color: ${C.brandInk}; }
 .action.kebab { width: 34px; flex-grow: 0; flex-basis: auto; flex-shrink: 0; }
 
@@ -775,7 +777,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .hours-open {
   position: absolute; top: 0; bottom: 0; border-radius: 5px; box-sizing: border-box;
-  background: ${C.todayRing}; border: 1px solid #CBDCC6;
+  background: ${C.todayRing}; border: 1px solid ${C.hoursOpenBorder};
 }
 .hours-tick {
   position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px;
@@ -800,7 +802,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   height: 30px; border-radius: 8px; border: 1px solid ${C.noticeBorder}; background: ${C.card};
   color: ${C.ink}; font-family: ${SANS}; font-size: 11px; font-weight: 600; padding: 0 10px;
 }
-.hours-notice-actions > button.primary { border: none; background: ${C.brandButton}; }
+.hours-notice-actions > button.primary { border: none; background: ${C.brandButton}; color: ${C.onBrand}; }
 .detail-block .hours { padding-bottom: 0; }
 .detail-block .hours-label { font-size: 12px; }
 .detail-block .hours-notice { margin: 12px 0 0; }
@@ -818,7 +820,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   flex-grow: 1; height: 38px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
-.empty-actions .primary { border: none; background: ${C.brandButton}; color: ${C.ink}; }
+.empty-actions .primary { border: none; background: ${C.brandButton}; color: ${C.onBrand}; }
 .empty-actions .secondary { border: 1px solid ${C.border}; background: ${C.card}; color: ${C.inkSoft}; }
 
 /* ---- Place search (design/PlaceSearch.dc.html) ---- */
@@ -831,26 +833,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* The bias circle, dashed in the terracotta the accent already uses. */
 .bias-circle {
   position: absolute; border-radius: 50%; border: 1.5px dashed ${C.accent};
-  background: rgba(196,130,106,0.06); transform: translate(-50%, -50%);
+  background: ${C.biasFill}; transform: translate(-50%, -50%);
   pointer-events: none;
 }
 /* The result being looked at. Bigger than a trip pin, and the only
    terracotta thing on the map. */
 .result-pin {
   position: absolute; width: 22px; height: 22px; border-radius: 50%;
-  background: ${C.accent}; border: 3px solid ${C.card};
+  background: ${C.accent}; border: 3px solid ${C.pinRing};
   box-shadow: 0 2px 8px rgba(70,58,40,0.25);
   transform: translate(-50%, -50%); pointer-events: none;
 }
 /* A stop already on the trip, behind the circle. */
 .trip-pin {
   position: absolute; width: 15px; height: 15px; border-radius: 50%;
-  background: ${C.today}; border: 2.5px solid ${C.card};
+  background: ${C.today}; border: 2.5px solid ${C.pinRing};
   transform: translate(-50%, -50%); pointer-events: none;
 }
 .pin-halo {
   position: absolute; width: 34px; height: 34px; border-radius: 50%;
-  background: rgba(111,154,107,0.20); transform: translate(-50%, -50%); pointer-events: none;
+  background: ${C.pinHalo}; transform: translate(-50%, -50%); pointer-events: none;
 }
 
 .result.looking { background: ${C.highlight}; }
@@ -917,7 +919,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .result.far .result-name { font-size: 13px; font-weight: 500; color: ${C.inkSoft}; }
 .result-meta { font-size: 10.5px; color: ${C.grey}; }
 .result.on-trip .result-meta { color: ${C.aheadInk}; }
-.result.far .result-meta { color: #A8A093; }
+.result.far .result-meta { color: ${C.resultFarMeta}; }
 .result-add {
   width: 32px; height: 32px; border-radius: 9px; border: 1px solid ${C.border};
   background: ${C.card}; display: flex; align-items: center; justify-content: center;
@@ -935,19 +937,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .result-more svg { width: 13px; height: 13px; }
 
 /* ---- Move to day (design/MoveToDay.dc.html) ---- */
-.scrim { position: absolute; inset: 0; background: rgba(51,48,43,0.34); z-index: 40; }
-.scrim.light { background: rgba(51,48,43,0.22); }
+.scrim { position: absolute; inset: 0; background: ${C.scrim}; z-index: 40; }
+.scrim.light { background: ${C.scrimLight}; }
 .sheet.modal {
   z-index: 41; box-shadow: 0 -8px 30px rgba(60,48,30,0.30); padding: 8px 0 16px;
   border-top: 0; max-height: 100%;
 }
 .modal-head { padding: 0 16px 11px; flex-shrink: 0; }
 .modal-title { font-family: ${SERIF}; font-size: 16.5px; font-weight: 500; }
-.modal-sub { font-size: 12.5px; color: #8C8479; margin-top: 3px; }
+.modal-sub { font-size: 12.5px; color: ${C.modalSub}; margin-top: 3px; }
 
 .best {
-  margin: 0 12px 8px; border-radius: 13px; border: 1.5px solid #BFD4BB;
-  background: #F2F7F0; padding: 11px 12px; flex-shrink: 0;
+  margin: 0 12px 8px; border-radius: 13px; border: 1.5px solid ${C.bestBorder};
+  background: ${C.bestBg}; padding: 11px 12px; flex-shrink: 0;
 }
 .best-tag { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .best-tag span {
@@ -956,19 +958,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .best-day { display: flex; align-items: baseline; gap: 8px; }
 .best-day .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; align-self: center; }
 .best-day .label { font-size: 15px; font-weight: 600; }
-.best-day .shape { font-size: 12px; color: #7A7268; }
-.best-detail { font-size: 12px; color: #5E7A5C; line-height: 1.5; margin-top: 8px; }
+.best-day .shape { font-size: 12px; color: ${C.bestShape}; }
+.best-detail { font-size: 12px; color: ${C.bestDetail}; line-height: 1.5; margin-top: 8px; }
 .best-detail strong { font-weight: 600; }
 .best-actions { display: flex; gap: 8px; margin-top: 12px; }
 .best-actions .go {
   flex-grow: 1; height: 40px; border-radius: 10px; border: none; background: ${C.brandButton};
-  color: ${C.ink}; font-size: 13.5px; font-weight: 600;
+  color: ${C.onBrand}; font-size: 13.5px; font-weight: 600;
 }
 .best-actions .preview {
-  height: 40px; border-radius: 10px; border: 1px solid #C6D6C2; background: transparent;
+  height: 40px; border-radius: 10px; border: 1px solid ${C.bestPreviewBorder}; background: transparent;
   color: ${C.todayInk}; font-size: 13px; font-weight: 600; padding: 0 14px;
 }
-.best-actions .preview[aria-pressed="true"] { background: #E4EEE1; }
+.best-actions .preview[aria-pressed="true"] { background: ${C.bestPreviewOn}; }
 
 .pick-label {
   padding: 4px 16px 6px; font-size: 10px; font-weight: 700;
@@ -989,8 +991,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .pick-why { font-size: 10.5px; color: ${C.meta}; }
 .pick.past .dot { opacity: 0.45; }
 .pick.past .pick-name { color: ${C.greyer}; }
-.pick.past .pick-why { color: #B5ACA0; }
-.pick.other-city .pick-why { color: #C08A6E; }
+.pick.past .pick-why { color: ${C.pickPastInk}; }
+.pick.other-city .pick-why { color: ${C.pickOtherCity}; }
 
 /* ---- Trip menu (design/TripMenu.dc.html) ---- */
 .trip-menu {
@@ -1023,7 +1025,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .note-editor textarea::placeholder { color: ${C.faint}; }
 .note-actions { display: flex; gap: 8px; margin-top: 12px; }
 .note-actions button { height: 40px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
-.note-actions .save { flex-grow: 1; border: none; background: ${C.brandButton}; color: ${C.ink}; }
+.note-actions .save { flex-grow: 1; border: none; background: ${C.brandButton}; color: ${C.onBrand}; }
 .note-actions .cancel {
   border: 1px solid ${C.border}; background: ${C.card}; color: ${C.inkSoft}; padding: 0 14px;
 }
@@ -1035,10 +1037,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .toast {
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 45;
   display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  border-radius: 12px; background: ${C.card}; border: 1px solid #E0C2B4;
+  border-radius: 12px; background: ${C.card}; border: 1px solid ${C.toastBorder};
   box-shadow: 0 6px 20px rgba(84,68,44,0.20);
 }
-.toast span { flex-grow: 1; font-size: 11.5px; color: #8A5230; line-height: 1.4; }
+.toast span { flex-grow: 1; font-size: 11.5px; color: ${C.toastInk}; line-height: 1.4; }
 .toast button {
   background: none; border: 0; padding: 0; font-family: ${SANS};
   font-size: 11.5px; font-weight: 700; color: ${C.link};
@@ -1080,7 +1082,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .rail-day.today { background: ${C.greenTile}; box-shadow: inset 3px 0 0 ${C.today}; }
 .rail-day.past .rail-hue { opacity: 0.45; }
 .rail-day.past .rail-label { color: ${C.greyer}; }
-.rail-day.droppable { background: #FCF6E6; border-bottom: 1px dashed #C7B98F; }
+.rail-day.droppable { background: ${C.droppableBg}; border-bottom: 1px dashed ${C.dashed}; }
 .rail-hue { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .rail-label {
   font-size: 13px; color: ${C.inkSoft}; flex-grow: 1; min-width: 0;
@@ -1090,7 +1092,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .rail-count { font-size: 11px; color: ${C.greyer}; font-variant-numeric: tabular-nums; }
 .rail-day .wx-chip { margin-left: 2px; }
 .rail-day .drop-here {
-  font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #96752F;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: ${C.dropHereInk};
 }
 
 .rail-stops { padding: 6px 10px; }
@@ -1146,15 +1148,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 13px; font-weight: 600; display: flex; align-items: center;
   justify-content: center; text-decoration: none;
 }
-.detail-btn.dark { border: none; background: ${C.brandButton}; color: ${C.ink}; }
-.detail-btn.on { background: ${C.todayRing}; border-color: #CBDCC6; color: ${C.todayInk}; }
+.detail-btn.dark { border: none; background: ${C.brandButton}; color: ${C.onBrand}; }
+.detail-btn.on { background: ${C.todayRing}; border-color: ${C.hoursOpenBorder}; color: ${C.todayInk}; }
 .detail-btn.square { flex-grow: 0; width: 40px; }
 .detail-block { padding: 16px 18px; border-bottom: 1px solid ${C.sheetEdge}; }
 .detail-label {
   font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: ${C.greyer};
   margin-bottom: 9px;
 }
-.detail-note { font-size: 12.5px; color: #55504A; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-note { font-size: 12.5px; color: ${C.detailNoteInk}; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .stop-note > span { white-space: pre-wrap; overflow-wrap: anywhere; }
 .detail-close { margin-left: auto; background: none; border: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 .field-error { color: ${C.ink}; font-size: 13px; line-height: 1.5; }
@@ -1219,7 +1221,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .rail-pill.past { border-color: transparent; background: ${C.doneRing}; color: ${C.greyer}; }
 .rail-pill.on {
-  height: 30px; border-color: transparent; background: ${C.brandButton}; color: ${C.ink};
+  height: 30px; border-color: transparent; background: ${C.brandButton}; color: ${C.onBrand};
   font-size: 11.5px; font-weight: 700; padding: 0 12px; gap: 6px;
 }
 .rail-hue { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
@@ -1281,7 +1283,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .segmented { display: flex; background: ${C.mapFill}; border-radius: 9px; padding: 3px; gap: 2px; }
 .segmented button {
-  font-family: ${SANS}; font-size: 12px; font-weight: 600; color: #8C8479;
+  font-family: ${SANS}; font-size: 12px; font-weight: 600; color: ${C.segmentedInk};
   padding: 5px 13px; border-radius: 7px; border: 0; background: none;
 }
 .segmented button.on { color: ${C.brandInk}; background: ${C.brandWash}; box-shadow: 0 1px 2px rgba(80,66,44,0.10); }
@@ -1297,7 +1299,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   min-width: 92px; text-align: center;
 }
 .desk-share {
-  height: 35px; border-radius: 10px; border: none; background: ${C.brandButton}; color: ${C.ink};
+  height: 35px; border-radius: 10px; border: none; background: ${C.brandButton}; color: ${C.onBrand};
   font-family: ${SANS}; font-size: 12.5px; font-weight: 600; padding: 0 14px;
 }
 
@@ -1323,7 +1325,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 10.5px; color: ${C.grey}; margin-top: 3px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.gcol-sub.nothing { color: #C08A6E; }
+.gcol-sub.nothing { color: ${C.pickOtherCity}; }
 
 /* 10px of air so the 08:00 label, which the artboard hangs at -6px, is not
    sliced in half by the top of the scroller. */
@@ -1346,21 +1348,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .gcol { flex: 1 1 0; min-width: 0; border-right: 1px solid ${C.sheetEdge}; position: relative; }
 .gcol.past { opacity: 0.45; }
-.gcol.today { background: #FBF5E9; }
+.gcol.today { background: ${C.gcolToday}; }
 .now-line { position: absolute; left: 0; right: 0; height: 1.5px; background: ${C.accent}; z-index: 3; }
 .now-dot {
   position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%;
-  background: #3F6B4A; z-index: 3;
+  background: ${C.nowDot}; z-index: 3;
 }
 
 .gcard {
   position: absolute; left: 5px; right: 5px; border-radius: 8px; padding: 6px 8px;
   overflow: hidden; display: flex; align-items: flex-start; gap: 6px;
-  background: #FFFAE9; border: 1px solid #E9DAB2;
+  background: ${C.gcardBg}; border: 1px solid ${C.gcardBorder};
 }
-.gcard.done { background: ${C.doneRing}; border-color: #DFD6C7; }
-.gcard.now { background: #E9F1E6; border-color: #C6DBC2; }
-.gcard.untimed { background: transparent; border: 1.5px dashed #DFD3BE; }
+.gcard.done { background: ${C.doneRing}; border-color: ${C.gcardDoneBorder}; }
+.gcard.now { background: ${C.gcardNowBg}; border-color: ${C.gcardNowBorder}; }
+.gcard.untimed { background: transparent; border: 1.5px dashed ${C.gcardUntimedBorder}; }
 .gcard.selected {
   border: 1.5px solid ${C.ink}; box-shadow: 0 4px 14px rgba(84,68,44,0.20);
   z-index: 8; overflow: visible;
@@ -1373,20 +1375,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 11.5px; font-weight: 600; line-height: 1.25; color: ${C.ink};
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0;
 }
-.gcard.done .gcard-title { color: #8C8479; text-decoration: line-through; }
-.gcard.now .gcard-title { color: #35502F; }
+.gcard.done .gcard-title { color: ${C.gcardTitleDone}; text-decoration: line-through; }
+.gcard.now .gcard-title { color: ${C.gcardTitleNow}; }
 .gcard.untimed .gcard-title { color: ${C.inkSoft}; }
 .gcard-author {
-  width: 15px; height: 15px; border-radius: 50%; color: #FFF9F0; font-size: 6.5px;
+  width: 15px; height: 15px; border-radius: 50%; color: ${C.avatarInk}; font-size: 6.5px;
   font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .gcard.done .gcard-author { opacity: 0.45; }
 .gcard-sub {
-  display: block; font-size: 9.5px; margin-top: 2px; color: #817969;
+  display: block; font-size: 9.5px; margin-top: 2px; color: ${C.gcardSub};
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .gcard.done .gcard-sub { color: ${C.greyer}; }
-.gcard.now .gcard-sub { color: #6C8A66; }
+.gcard.now .gcard-sub { color: ${C.gcardSubNow}; }
 .gcard.untimed .gcard-sub { color: ${C.meta}; }
 
 /* design/PlannerStop.dc.html: the three edits, and nothing else. */
@@ -1417,7 +1419,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
    calendar and the bin. */
 .gpop-icon { width: 16px; height: 16px; flex-shrink: 0; align-items: center; justify-content: center; }
 .gpop-icon svg { width: 15px; height: 15px; }
-.gpop-item.danger { color: #A06B52; }
+.gpop-item.danger { color: ${C.shut}; }
 .gcol.flip .gpop { left: auto; right: calc(100% + 7px); }
 
 /*
@@ -1440,7 +1442,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 /* The hours a place in the air is shut, on each column it could land in. */
 .gshut {
   position: absolute; left: 0; right: 0; pointer-events: none;
-  background: repeating-linear-gradient(135deg, rgba(160,107,82,0.10) 0 4px, transparent 4px 9px);
+  background: repeating-linear-gradient(135deg, ${C.gshutStripe} 0 4px, transparent 4px 9px);
 }
 .gshut > span {
   position: absolute; left: 6px; top: 3px; font-size: 9px; font-weight: 700;
@@ -1480,7 +1482,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 .tray-side-list .tray-meta { font-size: 9.5px; }
 .tray-side-foot { padding: 8px 10px 10px; border-top: 1px solid ${C.sheetEdge}; }
 .add-place {
-  width: 100%; height: 36px; border-radius: 10px; border: 1.5px dashed #DFD3BE;
+  width: 100%; height: 36px; border-radius: 10px; border: 1.5px dashed ${C.gcardUntimedBorder};
   background: transparent; color: ${C.grey}; font-family: ${SANS}; font-size: 12px;
   font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;
 }
@@ -1512,11 +1514,11 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 }
 .lodging-card {
   flex-grow: 1; min-width: 0; text-align: left; padding: 5px 9px;
-  border-radius: 9px; border: 1px solid #CBDCC6; background: #EEF4EC;
+  border-radius: 9px; border: 1px solid ${C.lodgingBorder}; background: ${C.lodgingBg};
 }
 .lodging-card.selected { border-color: ${C.todayInk}; }
 .lodging-name {
-  display: block; font-size: 11.5px; font-weight: 600; color: #3F6B4A;
+  display: block; font-size: 11.5px; font-weight: 600; color: ${C.lodgingInk};
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
@@ -1549,7 +1551,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 .tray-dock.open .tray-tab { opacity: 0; pointer-events: none; }
 .tray-scrim {
   position: absolute; inset: 0; pointer-events: auto;
-  background: rgba(51,48,43,0.14);
+  background: ${C.trayScrim};
 }
 .tray-side.drawer {
   position: absolute; top: 0; right: 0; bottom: 0; pointer-events: auto;
@@ -1629,7 +1631,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 }
 .signin-fade {
   position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
-  background: linear-gradient(to bottom, rgba(251,246,238,0), ${C.paper});
+  background: linear-gradient(to bottom, ${C.paperFade}, ${C.paper});
 }
 /*
  * Above the map band, not behind it.
@@ -1649,7 +1651,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
   letter-spacing: -0.015em; line-height: 1.12;
 }
 .signin-sub {
-  font-size: 13px; color: #8C8479; line-height: 1.5; margin-top: 11px;
+  font-size: 13px; color: ${C.signinSub}; line-height: 1.5; margin-top: 11px;
   max-width: 280px; text-wrap: pretty;
 }
 .signin-google {
@@ -1691,6 +1693,17 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
   font-size: 13px; color: ${C.grey}; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
+.me-theme { padding: 8px 10px 9px; border-bottom: 1px solid ${C.line}; }
+.me-theme-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: ${C.greyer}; margin-bottom: 6px; }
+.me-theme-options { display: flex; gap: 4px; }
+.me-menu .me-theme-choice {
+  display: flex; align-items: center; justify-content: center; flex: 1 1 0;
+  width: auto; height: 28px; padding: 0 6px; border: 1px solid ${C.border};
+  border-radius: 7px; background: transparent; color: ${C.inkSoft};
+  font-size: 11.5px; font-weight: 600; text-align: center;
+}
+.me-menu .me-theme-choice:hover { background: ${C.highlight}; }
+.me-menu .me-theme-choice.on { background: ${C.brandButton}; border-color: ${C.brandInk}; color: ${C.onBrand}; }
 .desk-rail .day-wrap { position: relative; }
 .desk-rail .rail-day { padding-right: 38px; }
 .desk-rail .day-wrap > .day-pencil { position: absolute; right: 2px; top: 4px; }
@@ -1746,7 +1759,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 .day-stay-bar .stay-bar[aria-expanded="true"], .stay-lane .stay-bar[aria-expanded="true"] { border-color: ${C.ink}; }
 .day-stay-end { margin-top: 6px; border-radius: 8px; }
 .stay-menu button { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; border: 0; padding: 0 12px; background: none; text-align: left; font-size: 13px; font-weight: 500; }
-.stay-menu button + button { border-top: 1px solid ${C.line}; color: #A06B52; }
+.stay-menu button + button { border-top: 1px solid ${C.line}; color: ${C.shut}; }
 .stay-menu button:hover, .stay-menu button:focus-visible { background: ${C.brandWash}; }
 .stay-note-editor { margin-top: 8px; }
 .stay-note-editor textarea { width: 100%; min-height: 90px; resize: vertical; border: 1px solid ${C.border}; border-radius: 8px; padding: 10px; font: inherit; background: ${C.card}; }
@@ -1885,7 +1898,7 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 .trail-marker-art { display: block; width: 300%; height: 300%; overflow: visible; transform: scale(.3333333333); transform-origin: 0 0; }
 @keyframes trail-node-wave { 0%,25.455%,100% { transform: translateZ(0); } 9.091% { transform: translateZ(5px); } }
 .trail-depth { stroke: ${C.brand}; opacity: 0; animation: trail-lift 2.5s cubic-bezier(.42,0,.22,1) 2.5s both, trail-depth-in .6s 1.8s forwards; }
-.trail-surface { stroke: #ADA394; animation: trail-gold 1.3s 1.8s both; }
+.trail-surface { stroke: ${C.trailSurface}; animation: trail-gold 1.3s 1.8s both; }
 .trail-number circle { fill: var(--node-color); stroke: ${C.paper}; stroke-width: 2.5; animation: node-gold 1.2s var(--marker-delay) both; }
 .trail-pin { position: absolute; width: 6.5%; height: 9.444%; transform-origin: 50% 91.176%; transform-style: preserve-3d; pointer-events: none; animation: trail-pin-rise 8s cubic-bezier(.42,0,.22,1) .6s both; }
 @keyframes trail-pin-rise { from { transform: translate(-50%, -91.176%) rotateX(0); } to { transform: translate(-50%, -91.176%) rotateX(-90deg); } }
@@ -1960,6 +1973,31 @@ a.gpop-item { text-decoration: none; box-sizing: border-box; }
 .member-menu .gpop-item { min-height:44px; }
 .screen.desk.narrow .grid-days { overflow:hidden; }
 .manual-note-title { display:block; width:100%; min-width:0; box-sizing:border-box; font:inherit; color:inherit; background:${C.card}; border:1px solid ${C.border}; border-radius:4px; padding:2px 4px; }
-.manual-note-title:focus { outline:2px solid #1976D2; outline-offset:2px; }
+.manual-note-title:focus { outline:2px solid ${C.focusBlue}; outline-offset:2px; }
+/* Dark keeps the day's own colour on fills; a cream ring keeps dark hues
+   visible against the dark paper, and text uses a lightened tint of the hue. */
+[data-theme="dark"] .pick .dot,
+[data-theme="dark"] .best-day .dot,
+[data-theme="dark"] .map-chip .k i,
+[data-theme="dark"] .detail-dot,
+[data-theme="dark"] .rail-hue,
+[data-theme="dark"] .gcol-hue { box-shadow: 0 0 0 1px var(--c-day-ring); }
+[data-theme="dark"] .trail-number circle,
+[data-theme="dark"] .trail-location path { stroke: var(--c-day-ring); }
+[data-theme="dark"] .trail-location circle { fill: var(--c-day-ring); }
+/* Past days and done stops stay quieter than live ones, but not so faint
+   that their text falls under the 4.5:1 floor on dark paper. */
+[data-theme="dark"] .gcol.past { opacity: 0.8; }
+[data-theme="dark"] .gcol-head.past { opacity: 0.75; }
+[data-theme="dark"] .rail-day.past .rail-hue { opacity: 0.7; }
+[data-theme="dark"] .gcard.done .gcard-sub,
+[data-theme="dark"] .gcard.done .gcard-time { color: var(--c-note-ink); }
+[data-theme="dark"] .gcard.done .gcard-author,
+[data-theme="dark"] .stop.done .stop-author { opacity: 1; }
+[data-theme="dark"] .trip-row.past { opacity: 0.8; }
+[data-theme="dark"] .cal button.off { opacity: 1; }
+[data-theme="dark"] .result.far { opacity: 0.85; }
+[data-theme="dark"] .pick.past .dot { opacity: 0.7; }
+
 `;
 }

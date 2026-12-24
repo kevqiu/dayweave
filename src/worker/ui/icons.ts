@@ -16,7 +16,7 @@ interface IconOptions {
 
 const svg = (
   body: string,
-  { size = 16, color = "#6B645B", width = 2 }: IconOptions,
+  { size = 16, color = "var(--c-ink-soft)", width = 2 }: IconOptions,
   extra = "",
 ) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${width}" ${extra}>${body}</svg>`;
@@ -72,7 +72,7 @@ export const plus = (o: IconOptions = {}) =>
 export const chevron = (o: IconOptions = {}) =>
   svg(
     `<polyline points="6 9 12 15 18 9"></polyline>`,
-    { width: 2.4, color: "#A59C90", ...o },
+    { width: 2.4, color: "var(--c-chevron-ink)", ...o },
     'stroke-linecap="round" stroke-linejoin="round"',
   );
 
@@ -148,16 +148,16 @@ export const scroll = (o: IconOptions = {}) =>
     'stroke-linecap="round" stroke-linejoin="round"',
   );
 
-export const kebab = ({ size = 15, color = "#6B645B" }: IconOptions = {}) =>
+export const kebab = ({ size = 15, color = "var(--c-ink-soft)" }: IconOptions = {}) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>`;
 
 /**
  * The drag handle on a stop row: two columns of three dots. The artboard dims
  * it to 0.4 in the list and shows it at full strength on the card in the air.
  */
-export const grip = ({ color = "#A59C90" }: IconOptions = {}) =>
+export const grip = ({ color = "var(--c-grip-ink)" }: IconOptions = {}) =>
   `<svg width="11" height="15" viewBox="0 0 12 16" style="flex-shrink:0;opacity:${
-    color === "#A59C90" ? "0.4" : "1"
+    (color === "#A59C90" || color === "var(--c-grip-ink)") ? "0.4" : "1"
   }"><g fill="${color}"><circle cx="3.5" cy="3" r="1.3"></circle><circle cx="8.5" cy="3" r="1.3"></circle><circle cx="3.5" cy="8" r="1.3"></circle><circle cx="8.5" cy="8" r="1.3"></circle><circle cx="3.5" cy="13" r="1.3"></circle><circle cx="8.5" cy="13" r="1.3"></circle></g></svg>`;
 
 export const door = (o: IconOptions = {}) =>
@@ -170,7 +170,7 @@ export const door = (o: IconOptions = {}) =>
 export const trash = (o: IconOptions = {}) =>
   svg(
     `<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"></path>`,
-    { color: "#B08070", ...o },
+    { color: "var(--c-trash-ink)", ...o },
     'stroke-linecap="round"',
   );
 
@@ -182,7 +182,7 @@ export const layers = (o: IconOptions = {}) =>
     'stroke-linejoin="round"',
   );
 
-export const locate = ({ size = 18, color = "#6B645B" }: IconOptions = {}) =>
+export const locate = ({ size = 18, color = "var(--c-ink-soft)" }: IconOptions = {}) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2" fill="${color}" stroke="none"></circle><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke-linecap="round"></path></svg>`;
 
 /**
@@ -207,7 +207,7 @@ export const frameAll = (o: IconOptions = {}) =>
 export const lodgingHouse = (o: IconOptions = {}) =>
   svg(
     `<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path>`,
-    { width: 1.9, color: "#A59C90", ...o },
+    { width: 1.9, color: "var(--c-chevron-ink)", ...o },
     'stroke-linejoin="round"',
   );
 
@@ -215,7 +215,7 @@ export const lodgingHouse = (o: IconOptions = {}) =>
 export const star = (o: IconOptions = {}) =>
   svg(
     `<path d="M12 2l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.7 6.2 19.8l1.6-6.6L2.6 8.8l6.8-.5L12 2z"></path>`,
-    { width: 2.1, color: "#4E7A4B", ...o },
+    { width: 2.1, color: "var(--c-today-ink)", ...o },
     'stroke-linecap="round" stroke-linejoin="round"',
   );
 
@@ -223,7 +223,7 @@ export const star = (o: IconOptions = {}) =>
 export const chevronRight = (o: IconOptions = {}) =>
   svg(
     `<polyline points="9 6 15 12 9 18"></polyline>`,
-    { width: 2.4, color: "#A59C90", ...o },
+    { width: 2.4, color: "var(--c-chevron-ink)", ...o },
     'stroke-linecap="round" stroke-linejoin="round"',
   );
 
@@ -280,7 +280,7 @@ export const googleG = ({ size = 18 }: { size?: number } = {}) =>
   `</svg>`;
 
 /** The roof on an accommodation pin, and in the row's chip. */
-export const house = ({ size = 12, color = "#FFFFFF" }: IconOptions = {}) =>
+export const house = ({ size = 12, color = "var(--c-pin-roof)" }: IconOptions = {}) =>
   svg(
     `<path d="M4 11.5L12 5l8 6.5"></path><path d="M6.5 10.5V19h11v-8.5"></path>`,
     { size, color, width: 2.2 },
@@ -299,21 +299,21 @@ export const globe = (o: IconOptions = {}) => svg(`<circle cx="12" cy="12" r="9"
  */
 const wx = (size: number, body: string) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-const cloudLow = `<path stroke="${C.wxCloud}" d="M17.5 19H8a5 5 0 1 1 1.2-9.86A6 6 0 0 1 20.9 11 4 4 0 0 1 17.5 19z"></path>`;
-const cloudHigh = `<path stroke="${C.wxCloud}" d="M17.5 15H8a4.5 4.5 0 1 1 1.1-8.86A5.5 5.5 0 0 1 20.2 8 3.6 3.6 0 0 1 17.5 15z"></path>`;
+const cloudLow = `<path stroke="var(--c-wx-cloud)" d="M17.5 19H8a5 5 0 1 1 1.2-9.86A6 6 0 0 1 20.9 11 4 4 0 0 1 17.5 19z"></path>`;
+const cloudHigh = `<path stroke="var(--c-wx-cloud)" d="M17.5 15H8a4.5 4.5 0 1 1 1.1-8.86A5.5 5.5 0 0 1 20.2 8 3.6 3.6 0 0 1 17.5 15z"></path>`;
 
 export const wxSun = ({ size = 13 }: { size?: number } = {}) =>
-  wx(size, `<g stroke="${C.wxSun}"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></g>`);
+  wx(size, `<g stroke="var(--c-wx-sun)"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></g>`);
 export const wxPart = ({ size = 13 }: { size?: number } = {}) =>
-  wx(size, `<path stroke="${C.wxSun}" d="M8 3v1.5M3.2 5.2l1 1M1.8 10h1.5M5 11.7a3.6 3.6 0 0 1 6.3-4"></path><path stroke="${C.wxCloud}" d="M17.5 20H9.5a4 4 0 1 1 .9-7.9A5 5 0 0 1 20 13.3 3.4 3.4 0 0 1 17.5 20z"></path>`);
+  wx(size, `<path stroke="var(--c-wx-sun)" d="M8 3v1.5M3.2 5.2l1 1M1.8 10h1.5M5 11.7a3.6 3.6 0 0 1 6.3-4"></path><path stroke="var(--c-wx-cloud)" d="M17.5 20H9.5a4 4 0 1 1 .9-7.9A5 5 0 0 1 20 13.3 3.4 3.4 0 0 1 17.5 20z"></path>`);
 export const wxCloud = ({ size = 13 }: { size?: number } = {}) => wx(size, cloudLow);
 export const wxRain = ({ size = 13 }: { size?: number } = {}) =>
-  wx(size, `${cloudHigh}<path stroke="${C.wxRain}" d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"></path>`);
+  wx(size, `${cloudHigh}<path stroke="var(--c-wx-rain)" d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"></path>`);
 export const wxStorm = ({ size = 13 }: { size?: number } = {}) =>
-  wx(size, `${cloudHigh}<path stroke="${C.wxBolt}" d="M13 15.5l-2.5 3.5h3l-2 3.5"></path>`);
+  wx(size, `${cloudHigh}<path stroke="var(--c-wx-bolt)" d="M13 15.5l-2.5 3.5h3l-2 3.5"></path>`);
 export const wxSnow = ({ size = 13 }: { size?: number } = {}) =>
-  wx(size, `${cloudHigh}<path stroke="${C.wxRain}" stroke-width="2.6" d="M8 18.5v.01M12 20.5v.01M16 18.5v.01M10 22v.01M14 22v.01"></path>`);
+  wx(size, `${cloudHigh}<path stroke="var(--c-wx-rain)" stroke-width="2.6" d="M8 18.5v.01M12 20.5v.01M16 18.5v.01M10 22v.01M14 22v.01"></path>`);
 
 /** The droplet ahead of the chance of rain, so 10% under a sun still reads as rain. */
 export const drop = ({ size = 8 }: { size?: number } = {}) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z" fill="${C.wxRain}"></path></svg>`;
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z" fill="var(--c-wx-rain)"></path></svg>`;

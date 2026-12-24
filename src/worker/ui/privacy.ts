@@ -1,5 +1,5 @@
 import { dayweave } from "./icons.ts";
-import { COLOR as C, FONTS_HREF, SANS, SERIF } from "./tokens.ts";
+import { CSS as C, FONTS_HREF, SANS, SERIF, themeBootScript, themeCss } from "./tokens.ts";
 
 const CONTACT = "info@dayweave.io";
 
@@ -21,7 +21,7 @@ const SECTIONS: { title: string; body: string }[] = [
   {
     title: "Cookies and your browser",
     body: `<p>We use cookies to keep you signed in, to complete sign-in with Google, and to remember an invite link you followed until you accept it or close your browser. A sign-in lasts 7 days and is renewed while you keep using Dayweave.</p>
-<p>Your units and clock settings are saved only in your browser.</p>
+<p>Your units, clock and theme settings are saved only in your browser.</p>
 <p>Dayweave has no ads and no analytics or tracking tools.</p>`,
   },
   {
@@ -61,8 +61,8 @@ const SECTIONS: { title: string; body: string }[] = [
 
 /**
  * The public privacy page. No artboard draws it; it borrows the sign-in
- * screen's paper, type and brand row. Plain HTML with no script, so it opens
- * signed out and for a store reviewer alike.
+ * screen's paper, type and brand row. Plain HTML apart from the theme boot
+ * script, so it opens signed out and for a store reviewer alike.
  */
 export function privacyPage(fromSettings = false): string {
   const back = fromSettings
@@ -74,11 +74,14 @@ export function privacyPage(fromSettings = false): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="${C.paper}">
+<script>${themeBootScript()}</script>
 <title>Privacy / Dayweave</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(dayweave())}">
 <link rel="stylesheet" href="${FONTS_HREF}">
 <style>
+${themeCss()}
 :root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: ${C.paper}; color: ${C.ink}; font-family: ${SANS}; }
 main { max-width: 640px; margin: 0 auto; padding: 24px 26px 48px; }
